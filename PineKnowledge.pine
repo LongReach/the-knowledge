@@ -1,0 +1,94 @@
+// This is not a valid Pine script, it's just information
+
+strategy("xyz", overlay=true, default_qty_value=100, default_qty_type=strategy.percent_of_equity, process_orders_on_close=true) 
+
+// Inputing date
+// -----------------------------------
+startYear = input(title="Backtest Since Year", type=input.integer,
+     defval=2020, minval=1800, maxval=2100) 
+startMonth = input(title="Backtest Since Month", type=input.integer,
+     defval=1, minval=1, maxval=12)
+startDate = input(title="Backtest Since Day", type=input.integer,
+     defval=1, minval=1, maxval=31)
+
+inDateRange = (time >= timestamp(syminfo.timezone, startYear, startMonth, startDate, 0, 0) and time <= timestamp(syminfo.timezone, endYear, endMonth, 1, 0, 0))
+
+// Sample security function use
+// -----------------------------------
+
+f_barCount(_close)=>
+    _count = 0
+    _count := nz(_count[1]) + 1
+    _count
+
+f_HA(_open, _high, _low, _close)=>
+    haClose = (_open + _high + _low + _close) / 4
+    haOpen  = float(na)
+    haOpen := na(haOpen[1]) ? (_open + _close) / 2 : (nz(haOpen[1]) + nz(haClose[1])) / 2
+    haHigh  = max(_high, max(haOpen, haClose))
+    haLow   = min(_low,  min(haOpen, haClose))
+    (haClose > haOpen)
+    
+// If we're using a higher timeframe, "bar" refers to bars within that timeframe
+// and not the displayed one.
+
+bcount = security(syminfo.tickerid, tf_string, f_barCount(close))
+is_green = security(syminfo.tickerid, tf_string, f_HA(open, high, low, close))
+
+// Easy heikinashi
+// -----------------------------------
+heikinashi_close = security(heikinashi(syminfo.tickerid), timeframe.period, close)
+ma = sma(security(heikinashi(syminfo.tickerid), '1W', close), len)
+
+// min(), max(), atr(), nz()
+// -----------------------------------
+
+atr2 = sma(tr, Periods)
+atr= changeATR ? atr(Periods) : atr2
+up=src-(Multiplier*atr)
+up1 = nz(up[1],up)
+up := close[1] > up1 ? max(up,up1) : up
+dn=src+(Multiplier*atr)
+dn1 = nz(dn[1], dn)
+dn := close[1] < dn1 ? min(dn, dn1) : dn
+
+// Entry, exit, and stop-loss
+// -----------------------------------
+
+strategy.entry("Long", strategy.long, when=enterSignal and inDateRange)
+// stop loss
+strategy.exit("Long", stop=stopLoss)
+strategy.close("Long", when=exitSignal or not inDateRange)
+
+// Plot stuff
+// -----------------------------------
+
+// Plot colums
+col_main = #9400ff
+col_second = #ff9400
+plot(deviation, title="Main", color=col_main, style=plot.style_columns, transp=75)
+plot(avg_deviation, title="Second", color=col_second, linewidth=2, transp=0)
+
+// Regular line
+plot(avg_super_interval, title="Second", color=col_second, linewidth=2, transp=0)
+
+// Labels
+plotshape(signal3 ? low : na, location=location.belowbar, style=shape.triangleup, size=size.tiny, color=color.green, transp=0)
+plotshape(signal4 ? low : na, location=location.abovebar, style=shape.triangleup, size=size.tiny, color=color.blue, transp=0)
+
+// Plotting and shapes
+upPlot = plot(trend == 1 ? up : na, title="Up Trend", style=plot.style_linebr, linewidth=2, color=color.green)
+plotshape(buySignal ? up : na, title="UpTrend Begins", location=location.absolute, style=shape.circle, size=size.tiny, color=color.green, transp=0)
+dnPlot = plot(trend == 1 ? na : dn, title="Down Trend", style=plot.style_linebr, linewidth=2, color=color.red)
+plotshape(sellSignal ? dn : na, title="DownTrend Begins", location=location.absolute, style=shape.circle, size=size.tiny, color=color.red, transp=0)
+// Move the label a little further out so it doesn't collide with label for signal 2
+plotshape(buySignal and showsignals ? up - (Multiplier*atr) : na, title="Buy1", text="S1+", location=location.absolute, style=shape.labelup, size=size.tiny, color=color.green, textcolor=color.white, transp=0)
+plotshape(sellSignal and showsignals ? dn + (Multiplier*atr) : na, title="Sell2", text="S1-", location=location.absolute, style=shape.labeldown, size=size.tiny, color=color.red, textcolor=color.white, transp=0)
+mPlot = plot(ohlc4, title="", style=plot.style_circles, linewidth=0)
+
+// Lines
+lineRef := line.new(bar_index-2, baselineVal, bar_index, baselineVal, xloc=xloc.bar_index, width=2, color=color.blue)
+line.set_x2(lineRef, bar_index)
+
+
+

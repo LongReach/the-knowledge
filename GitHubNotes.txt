@@ -1,0 +1,65 @@
+Git and GitHub
+=========================
+
+Basics
+=========================
+Repository: there is local repo and remote
+Branches: a repo can have multiple branches, the master branch is meant to be stable
+
+Less-used commands from bash shell
+=========================
+# init local repo
+git init
+
+# setup text editor
+git config --global core.editor "'C:/Program Files (x86)/Notepad++/notepad++.exe' -multiInst -notabbar -nosession -noPlugin"
+
+# connect to remote repo
+git remote add origin https://github.com/LongReach/orders-to-excel.git
+# send project to remote 
+#   (-u is upstream)
+git push -u origin master
+# info about remote
+git remote -v
+
+# branches
+#   show all
+git branch -a
+git branch
+#   create new branch
+git checkout -b working
+# send branch to remote
+git push -u origin working
+#   go back to master
+git checkout master
+# merge to master (must do this with master branch active)
+git merge working –no-ff
+# delete branch on local filesystem
+git branch -d [name_of_your_new_branch]
+
+# Notes
+#   these two are equivalent
+# git push git@github.com:git/git.git yourbranchname
+# git push origin yourbranchname
+
+More used commands from bash shell
+=========================
+# add file to local (staging)
+git add whatever.txt
+
+# remove from local repo without deleting
+git -rm --cached whatever.txt
+git -rm --r -cached whatever_dir
+
+# commit (snapshot)
+git commit -m "Commit message"
+git commit -a 
+
+# status
+git status
+
+# push
+git push -u origin master
+# pull
+git pull origin master
+git pull origin master --rebase
