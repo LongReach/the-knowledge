@@ -1,0 +1,139 @@
+// Ryan McMahon: mcmahonryan@hotmail.com
+// Candidate for Boston team
+
+/*
+Word ladder game. Find an algorithm to solve the word game where you have to go from one word to the other
+by changing only one letter at a time and using only words from the dictionary. For instance
+APE <-
+APT
+OPT
+OAT
+MAT
+MAN <-
+
+HEAD <-
+HEAL
+TEAL
+TELL
+TALL
+TAIL <-
+
+TOAD <-
+LOAD
+LEAD
+HEAD
+HEAT
+FEAT      
+FLAT
+FLAG
+FLOG
+FROG <-
+*/
+
+*PE
+
+OPE x
+IPE
+
+A*E
+
+ARE x
+AXE x
+
+std::list<string> matches;
+
+bool findMatches(string &initialWord, int index, std::list<string> &retMatches)
+{
+    // ...
+}
+
+std::list<string> foundSoFar;
+
+bool doSearch(string initialWord, string finalWord)
+{
+    if (foundSoFar.size() > 0)
+    {
+        // search foundSoFar
+        if (word already there)
+        {
+            return false;
+        }
+    }
+
+    if (initialWord == finalWord) 
+    {
+        foundSoFar.push_back(initialWord);
+        return true;
+    }
+
+    std::list<string> matches;
+    for (int n = 0; n < initialWord.size(); n++)
+    {
+        findMatches(initialWord, n, matches);
+    }
+    
+    for (list<string>::iterator it = matches.begin(); it != matches.end(); i++)
+    {
+        foundSoFar.push_back(*it);
+        bool result = doSearch(*it, finalWorld);
+        if (result) {
+            return true;
+        }
+        else
+        {
+            foundSoFar.pop_back();
+        }
+    }
+    
+    return false;
+}
+
+
+Breadth first
+
+
+
+Simple computer
+Reservations
+only staff
+customer calls
+F 7pm 2p
+call back and cancel
+
+
+class Table
+{
+    int size;
+    bool availability[2400];
+    int numOccupants[2400];
+    int partyID[2400];
+};
+
+list<Table> tables;
+int currentPartyId = 1;
+
+std::map<string, int> nameToId;
+
+
+
+bool checkAvailability(int partySize, int time, int &retPartyID)
+{
+   for (list<Table>::iterator it = matches.begin(); it != matches.end(); i++)
+   {
+       if (it->size >= partySize && it->availability[time])
+       {
+       }
+   }
+}
+
+void cancel(
+
+
+// https://www.amazon.jobs/en/jobs/382766
+// https://www.amazon.jobs/en/jobs/374628
+// https://www.amazon.jobs/en/jobs/371243
+// https://www.amazon.jobs/en/jobs/364585
+
+
+
+

@@ -1,0 +1,38 @@
+C++ Features
+
+* using keyword
+* data types
+* std strings (using namespace std)
+* const
+* #define
+* Logical operators ( !, &&, || )
+* conditional ternary: condition ? result1 : result2
+* sizeof()
+* while, do-while, for (int n = 0; n < 10; n++)
+* switch
+* arguments by reference
+* template <class Whatever> goes before function or class declaration
+* arrays and STL arrays
+* pointers and references
+* function pointers (see knowledge file)
+* dynamic memory
+* classes
+	* constructor, destructor, copy constructor
+	* public, private, protected
+	* static and non-static
+* operator overloading
+* virtual functions and abstract base classes
+* casting: regular, dynamic_cast, static_cast, const_cast
+* exceptions: try-throw-catch
+* preprocessor directives
+
+
+Qt
+
+QWidget
+Qt Designer/Creator: .ui files
+Layouts
+Spacers
+Signals/Slots
+QEvents
+qmake
