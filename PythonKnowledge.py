@@ -31,6 +31,18 @@ if not whatever: dosomething()
 
 x = thing1 if cond else thing2
 
+# Modules
+# ------------------------------------------------------------
+import mymodule
+
+# mymodule.py contains a function called greeting()
+mymodule.greeting("Jonathan")
+
+from mymodule import person1
+
+# mymodule.py contains a dictionary called person1
+print (person1["age"])
+
 # Lists
 # ------------------------------------------------------------
 L[0:3]                                # the first three elements
@@ -147,6 +159,20 @@ class Worker(Person):
 bob = Worker("Bob Smith", "developer", 25)
 print(bob)
 
+# Variable arguments
+# ------------------------------------------------------------
+
+def my_sum(a, b, c):
+    print(a + b + c)
+
+# Use of unpacking operator
+my_list = [1, 2, 3]
+my_sum(*my_list)
+
+def myFun(*args, **kwargs):
+    print("args: ", args) # tuple
+    print("kwargs: ", kwargs) # dictionary
+
 # Functional programming
 # ------------------------------------------------------------
 f = lambda x: x+10                    # creates an anonymous function
@@ -213,20 +239,28 @@ print(emp.age)
 print(emp.name)
 
 # Decorators
+# ------------------------------------------------------------
 
+# Important aspects
+# - the decorator returns a reference to a function
+# - the wrapper receives the same parameters as overridden function
 def my_decorator(func):
-    def wrapper():
+    def wrapper(x):
         print("Something is happening before the function is called.")
-        func()
+        func(x)
         print("Something is happening after the function is called.")
     return wrapper
 
 # Without syntactic sugar
-def say_whee():
-    print("Whee!")
+def say_x(x):
+    print(x)
 
 # Overrides old say_whee
-say_whee = my_decorator(say_whee)
+say_x = my_decorator(say_x)
+
+#############################################
+# See Decorators.py for more
+#############################################
 
 # With syntactic sugar (same as above in terms of function)
 @my_decorator
@@ -244,3 +278,77 @@ def do_twice(func):
         func(*args, **kwargs)
         return func(*args, **kwargs)
     return wrapper_do_twice
+
+# Map, filter, reduce
+# ------------------------------------------------------------
+
+items = [1, 2, 3, 4, 5]
+squared = list(map(lambda x: x**2, items))
+
+number_list = range(-5, 5)
+less_than_zero = list(filter(lambda x: x < 0, number_list))
+print(less_than_zero)
+# Output: [-5, -4, -3, -2, -1]
+
+from functools import reduce
+product = reduce((lambda x, y: x * y), [1, 2, 3, 4])
+# Output: 24
+
+# zip
+# ------------------------------------------------------------
+
+first_name = ['Joe','Earnst','Thomas','Martin','Charles']
+last_name = ['Schmoe','Ehlmann','Fischer','Walter','Rogan','Green']
+age = [23, 65, 11, 36, 83]
+
+for first_name, last_name, age in zip(first_name, last_name, age):
+    print(f"{first_name} {last_name} is {age} years old")
+
+# Comprehensions
+# ------------------------------------------------------------
+
+multiples = [i for i in range(30) if i % 3 == 0]
+print(multiples)
+# Output: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27]
+
+# Generators
+# ------------------------------------------------------------
+
+def count(start=0):
+    num = start
+    while True:
+        yield num
+        num += 1
+
+# Use 1
+c = count()
+next(c)
+# 0
+next(c)
+# 1
+
+# Use 2
+for n in count():
+    print(n)
+# 0
+# 1
+# 2
+# (this goes on forever)
+
+# Coroutines
+# ------------------------------------------------------------
+
+def grep(pattern):
+    print("Searching for", pattern)
+    while True:
+        line = (yield)
+        if pattern in line:
+            print(line)
+
+search = grep('coroutine')
+next(search)
+# Output: Searching for coroutine
+search.send("I love you")
+search.send("Don't you love me?")
+search.send("I love coroutines instead!")
+# Output: I love coroutines instead!

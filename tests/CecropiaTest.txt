@@ -1,0 +1,27 @@
+Problem 1:
+Given the following bitmap declaration:
+
+struct bitmap {
+int height;
+int width;
+int stride;
+int *pixelData; // pixels are 32 bit ARGB
+};
+
+write the following function, which transforms b into its mirror image, in place:
+
+void mirror(bitmap *b);
+
+
+//*****************************
+
+Problem 2:
+Given the following declaration:
+
+struct list {
+int value;
+list *next; // list terminated with NULL
+};
+write the following function, which reverses a linked list, using the original nodes in the list, and returns the reversed list:
+
+list *reverse(list *l);
