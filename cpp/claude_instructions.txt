@@ -25,3 +25,15 @@ Stage 2
 Look at the file CPP2/CPPCheatSheet.md. Please take each individual piece of C++ knowledge and put it under the appropriate level 2 (##) heading in the new README.md file. It's okay to create new level 3 - 5 (###, ####, etc.) headings as needed.
 
 Update the table of contents accordingly.
+
+Stage 3
+------
+
+Please give each level 2 header the same number as in the TOC. Example:
+
+## 2. Static Typing and Type Inference
+
+Stage 4
+------
+
+Go through the file cpp/CPPNotes.txt. For each entry, please create a section in the new README for it, under the most fitting level 2 section. If there isn't a best-fit level 2 section, make a new one.

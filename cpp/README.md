@@ -2,31 +2,31 @@
 
 ## Table of Contents
 
-1. [Compiling and Running](#compiling-and-running)
-2. [Static Typing and Type Inference](#static-typing-and-type-inference)
+1. [Compiling and Running](#1-compiling-and-running)
+2. [Static Typing and Type Inference](#2-static-typing-and-type-inference)
    - [`auto`](#auto)
    - [`const`](#const)
      - [Basics](#basics)
      - [With Classes](#with-classes)
-3. [Classes and Objects](#classes-and-objects)
+3. [Classes and Objects](#3-classes-and-objects)
    - [Basic Example](#basic-example)
    - [Static Members](#static-members)
-4. [Inheritance and Polymorphism](#inheritance-and-polymorphism)
+4. [Inheritance and Polymorphism](#4-inheritance-and-polymorphism)
    - [Inheritance](#inheritance)
    - [Virtual Functions](#virtual-functions)
-5. [RAII](#raii)
-6. [Pointers and References](#pointers-and-references)
+5. [RAII](#5-raii)
+6. [Pointers and References](#6-pointers-and-references)
    - [Pointers](#pointers)
    - [References](#references)
    - [Function Pointers](#function-pointers)
-7. [Memory Management](#memory-management)
+7. [Memory Management](#7-memory-management)
    - [`unique_ptr`](#unique_ptr)
    - [`shared_ptr`](#shared_ptr)
-8. [Templates](#templates)
+8. [Templates](#8-templates)
    - [Example 1](#example-1)
    - [Example 2](#example-2)
-9. [Concepts](#concepts)
-10. [Standard Template Library](#standard-template-library)
+9. [Concepts](#9-concepts)
+10. [Standard Template Library](#10-standard-template-library)
     - [Vector](#vector)
     - [Map](#map)
     - [Other Containers](#other-containers)
@@ -34,24 +34,28 @@
       - [Construction](#construction)
       - [Access and Info](#access-and-info)
       - [Modification](#modification)
-11. [Move Semantics](#move-semantics)
+11. [Move Semantics](#11-move-semantics)
     - [Rvalue References](#rvalue-references)
     - [Rule of Five](#rule-of-five)
-12. [Lambda Expressions](#lambda-expressions)
-13. [Operator Overloading](#operator-overloading)
+12. [Lambda Expressions](#12-lambda-expressions)
+13. [Operator Overloading](#13-operator-overloading)
     - [Prefix vs. Postfix Increment](#prefix-vs-postfix-increment)
-14. [Exception Handling](#exception-handling)
-15. [Compile-Time Computation](#compile-time-computation)
-16. [Concurrency](#concurrency)
+14. [Exception Handling](#14-exception-handling)
+15. [Compile-Time Computation](#15-compile-time-computation)
+16. [Concurrency](#16-concurrency)
 
-## Compiling and Running
+---
+
+## 1. Compiling and Running
 
 ```powershell
 g++ .\main.cpp -o .\main.exe
 .\main.exe
 ```
 
-## Static Typing and Type Inference
+---
+
+## 2. Static Typing and Type Inference
 
 Strong compile-time types, with `auto` and `decltype` to infer them.
 
@@ -98,7 +102,9 @@ public:
 };
 ```
 
-## Classes and Objects
+---
+
+## 3. Classes and Objects
 
 Encapsulation with `public`, `private` and `protected`, plus constructors and destructors.
 
@@ -161,7 +167,9 @@ int main () {
 }
 ```
 
-## Inheritance and Polymorphism
+---
+
+## 4. Inheritance and Polymorphism
 
 Single and multiple inheritance, `virtual` functions, abstract classes, and `override` and `final`.
 
@@ -188,7 +196,9 @@ struct Circle : Shape {
 };
 ```
 
-## RAII
+---
+
+## 5. RAII
 
 Resource Acquisition Is Initialization: resources are tied to object lifetime, so they are released automatically when the object goes out of scope.
 
@@ -197,7 +207,9 @@ Resource Acquisition Is Initialization: resources are tied to object lifetime, s
 std::ifstream f("data.txt");
 ```
 
-## Pointers and References
+---
+
+## 6. Pointers and References
 
 Raw pointers, references (`&`), pointer arithmetic and `nullptr`.
 
@@ -250,7 +262,9 @@ int main ()
 }
 ```
 
-## Memory Management
+---
+
+## 7. Memory Management
 
 Manual allocation with `new` and `delete`, plus the smart pointers `std::unique_ptr`, `std::shared_ptr` and `std::weak_ptr`.
 
@@ -284,7 +298,9 @@ std::shared_ptr<Widget> c(raw);  // creates control block
 // POTENTIAL DANGER: two objects could hold shared_ptrs to each other (use weak_ptr to break cycles)
 ```
 
-## Templates
+---
+
+## 8. Templates
 
 Generic programming with function and class templates, variadic templates and template specialization.
 
@@ -317,11 +333,15 @@ T& Box<T>::get() {   // definition—must also be in the header
 }
 ```
 
-## Concepts
+---
+
+## 9. Concepts
 
 Named constraints on template parameters (C++20), which give clearer compile errors.
 
-## Standard Template Library
+---
+
+## 10. Standard Template Library
 
 Containers (`vector`, `map`, `unordered_map`), iterators and algorithms (`sort`, `find`, `transform`).
 
@@ -415,7 +435,9 @@ s.replace(0, 5, "HELLO");   // replace 5 chars at pos 0 with "HELLO"
 s.clear();                  // empty
 ```
 
-## Move Semantics
+---
+
+## 11. Move Semantics
 
 Rvalue references (`&&`), `std::move`, perfect forwarding, and move constructors and move assignment.
 
@@ -453,11 +475,15 @@ private:
 };
 ```
 
-## Lambda Expressions
+---
+
+## 12. Lambda Expressions
 
 Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and with algorithms.
 
-## Operator Overloading
+---
+
+## 13. Operator Overloading
 
 Custom behavior for operators such as `+`, `==`, `<<` and `[]`, including the spaceship operator `<=>` (C++20).
 
@@ -468,7 +494,9 @@ x = ++i; // x gets post-increment value of i (i's new value)
 x = i++; // x gets pre-increment value of i (i's old value)
 ```
 
-## Exception Handling
+---
+
+## 14. Exception Handling
 
 `try`, `catch` and `throw`, the standard exception hierarchy, and `noexcept`.
 
@@ -491,11 +519,15 @@ int main() {
 }
 ```
 
-## Compile-Time Computation
+---
+
+## 15. Compile-Time Computation
 
 `constexpr`, `consteval`, `static_assert` and template metaprogramming.
 
-## Concurrency
+---
+
+## 16. Concurrency
 
 `std::thread`, `std::mutex`, `std::atomic`, `std::async` and `std::future`, plus coroutines (C++20).
 
