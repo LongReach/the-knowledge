@@ -76,20 +76,20 @@ f"D[{k}]={v}"             # f-string (Python 3.6+): the same result, easier to r
 ### Lists
 
 ```python
-L = [10, 20, 30, 40, 50]
-L[0:3]                  # the first three elements: [10, 20, 30]
-L[-2:]                  # the last two elements: [40, 50]
-L[1:4] = [7, 8]         # replace a slice (the lengths can differ): [10, 7, 8, 50]
-del L[2]                # remove by index: [10, 7, 50]
+l = [10, 20, 30, 40, 50]
+l[0:3]                  # the first three elements: [10, 20, 30]
+l[-2:]                  # the last two elements: [40, 50]
+l[1:4] = [7, 8]         # replace a slice (the lengths can differ): [10, 7, 8, 50]
+del l[2]                # remove by index: [10, 7, 50]
 
-L.append(x)             # add one value at the end
-L.extend(L2)            # add every item of L2 (or L3 = L + L2 for a new list)
-L.remove(x)             # remove the first occurrence of x (ValueError if it's missing)
-L.pop()                 # remove and return the last item: with append(), a simple stack
-L.sort()                # sort in place (sorted(L) returns a new list instead)
-x in L                  # does L contain x?
-L.index(x)              # index of the first occurrence of x
-[x * 2 for x in L if x > 2]   # list comprehension (see Comprehensions)
+l.append(x)             # add one value at the end
+l.extend(l2)            # add every item of l2 (or l3 = l + l2 for a new list)
+l.remove(x)             # remove the first occurrence of x (ValueError if it's missing)
+l.pop()                 # remove and return the last item: with append(), a simple stack
+l.sort()                # sort in place (sorted(L) returns a new list instead)
+x in l                  # does l contain x?
+l.index(x)              # index of the first occurrence of x
+[x * 2 for x in l if x > 2]   # list comprehension (see Comprehensions)
 ```
 
 ### Tuples
@@ -107,22 +107,22 @@ Tuples are immutable, so they can be used as dictionary keys and set members.
 ### Dictionaries
 
 ```python
-D = {'f1': 10, 'f2': 20}            # creation
-D = dict(f1=10, f2=20)              # the same thing
+d = {'f1': 10, 'f2': 20}            # creation
+d = dict(f1=10, f2=20)              # the same thing
 
 keys = ('a', 'b', 'c')
-D = dict.fromkeys(keys)             # {'a': None, 'b': None, 'c': None}
+d = dict.fromkeys(keys)             # {'a': None, 'b': None, 'c': None}
 
-for k in D: print(k)                # keys
-for v in D.values(): print(v)       # values
-for k, v in D.items(): print(k, v)  # (key, value) pairs
-list(D.keys())                      # list of keys
-sorted(D.keys())                    # sorted list of keys
+for k in d: print(k)                # keys
+for v in d.values(): print(v)       # values
+for k, v in d.items(): print(k, v)  # (key, value) pairs
+list(d.keys())                      # list of keys
+sorted(d.keys())                    # sorted list of keys
 
-D = {}
-D[(1, 8, 5)] = 100                  # tuple keys: a sparse 3D matrix
-D.get((1, 8, 5))                    # 100
-D.get((1, 1, 1), -1)                # -1: get() returns a default instead of raising KeyError
+d = {}
+d[(1, 8, 5)] = 100                  # tuple keys: a sparse 3D matrix
+d.get((1, 8, 5))                    # 100
+d.get((1, 1, 1), -1)                # -1: get() returns a default instead of raising KeyError
 ```
 
 `dict.fromkeys(keys, [])` gives every key the *same* list, so appending to one key's list changes them all. Use `{k: [] for k in keys}` instead (see Mutability and References).
@@ -130,21 +130,21 @@ D.get((1, 1, 1), -1)                # -1: get() returns a default instead of rai
 ### Sets
 
 ```python
-S = {1, 3, 5}
-S = set([1, 3, 1, 5, 3])   # {1, 3, 5}: duplicates removed
-3 in S                     # True; membership tests are fast
+s = {1, 3, 5}
+s = set([1, 3, 1, 5, 3])   # {1, 3, 5}: duplicates removed
+3 in s                     # True; membership tests are fast
 empty = set()              # {} is an empty dict, not an empty set
 
-S1 = {1, 2, 3}
-S2 = {2, 3, 4}
-S1 | S2                    # union: {1, 2, 3, 4}
-S1 & S2                    # intersection: {2, 3}
-S1 - S2                    # difference (in S1 but not S2): {1}
-S1 ^ S2                    # symmetric difference (in one but not both): {1, 4}
-S1 <= S2                   # subset? False
+s1 = {1, 2, 3}
+s2 = {2, 3, 4}
+s1 | s2                    # union: {1, 2, 3, 4}
+s1 & s2                    # intersection: {2, 3}
+s1 - s2                    # difference (in s1 but not s2): {1}
+s1 ^ s2                    # symmetric difference (in one but not both): {1, 4}
+s1 <= s2                   # subset? False
 ```
 
-The method forms (`S1.union(x)`, `S1.intersection(x)`, `S1.difference(x)`) do the same thing but accept any iterable, not just sets. Sets don't support `+`.
+The method forms of the above (`s1.union(x)`, `s1.intersection(x)`, `s1.difference(x)`) do the same thing but accept any iterable, not just sets. Sets don't support `+`.
 
 ### Conditionals
 
@@ -505,8 +505,8 @@ In Python 3, `map()` and `filter()` return lazy iterators, not lists: hence the 
 - The built-in functions `iter()` and `next()` call these methods for you. A `for` loop uses them behind the scenes.
 
 ```python
-L = [1, 2]
-it = iter(L)       # get an iterator from an iterable
+l = [1, 2]
+it = iter(l)       # get an iterator from an iterable
 next(it)           # 1
 next(it)           # 2
 next(it)           # raises StopIteration (a for loop catches this for you)
@@ -601,7 +601,9 @@ This is the older "generator-based coroutine" style. For asynchronous code, see 
 
 ### Mutability and References
 
-Variables are references to objects. If `a` and `b` refer to the same object, a change made through either one changes that single underlying object.
+Variables are references to objects. Normally, if `a` and `b` refer to the same object, a change made through either one changes that single underlying object. The object is mutable.
+
+With immutable objects, they can't be changed once an instance is created, only copied. Obvious examples: ints, floats, tuples.
 
 ```python
 a = [1, 2, 3]
@@ -705,7 +707,7 @@ c()                     # 2
 
 ### Decorators
 
-- A decorator is a function that takes a function and returns a replacement for it, usually a wrapper.
+- A decorator is a function that takes a function and returns a replacement for it, usually a wrapper around it.
 - The wrapper receives the same parameters as the function it wraps.
 
 #### Basic Decorator
