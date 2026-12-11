@@ -11,6 +11,7 @@
      - [Basics](#basics)
      - [With Classes](#with-classes)
    - [Casting](#casting)
+     - [`reinterpret_cast`](#reinterpret_cast)
 3. [Classes and Objects](#3-classes-and-objects)
    - [Basic Example](#basic-example)
    - [Access Specifiers](#access-specifiers)
@@ -65,6 +66,7 @@
     - [`#define`](#define)
     - [Conditional Compilation](#conditional-compilation)
     - [Include Guards](#include-guards)
+      - [`#pragma once`](#pragma-once)
 
 ---
 
@@ -179,6 +181,36 @@ const int* cp = &x;
 int* p = const_cast<int*>(cp);     // removes const; writing through p is undefined if x is really const
 
 char* bytes = reinterpret_cast<char*>(&x);  // reinterprets the bits; low-level code only
+```
+
+#### `reinterpret_cast`
+
+Treats the same bits as a different type. Nothing is converted or checked, so it's the most dangerous cast.
+
+- **What it does:** converts between unrelated pointer types, between pointer and reference types, and between pointers and integers.
+- **What it can't do:** remove `const` (that's `const_cast`'s job).
+- **Safe uses:** viewing any object as raw bytes through `char*`, `unsigned char*` or `std::byte*`; converting a pointer to `std::uintptr_t` and back; casting to another pointer type and back to the original.
+- **The trap:** reading or writing an object through a pointer to an unrelated type, such as an `int` through a `float*`, breaks the *strict aliasing* rule and is undefined behavior. To reinterpret a value's bits, copy them with `std::bit_cast` (C++20) or `std::memcpy`.
+- **Typical uses:** hardware registers, serialization, and C APIs such as sockets (`sockaddr_in*` to `sockaddr*`).
+- **`void*`:** use `static_cast`, not `reinterpret_cast`.
+
+```cpp
+#include <bit>
+#include <cstdint>
+#include <cstring>
+
+int x = 42;
+
+auto* bytes = reinterpret_cast<unsigned char*>(&x);   // OK: view an object as bytes
+
+auto addr = reinterpret_cast<std::uintptr_t>(&x);     // OK: pointer to integer...
+int* same = reinterpret_cast<int*>(addr);             // ...and back gives the original pointer
+
+float bad = *reinterpret_cast<float*>(&x);            // UNDEFINED: int read through a float*
+
+float good = std::bit_cast<float>(x);                 // OK (C++20): copies the bits; sizes must match
+float old;
+std::memcpy(&old, &x, sizeof old);                    // OK before C++20
 ```
 
 ---
@@ -868,4 +900,19 @@ Define a symbol from the command line with `g++ -DDEBUG main.cpp`.
 #endif
 ```
 
-`#pragma once` at the top of the header does the same job. It isn't in the standard, but every major compiler supports it.
+#### `#pragma once`
+
+```cpp
+// MyClass.h
+#pragma once
+
+class MyClass {
+    // ...
+};
+```
+
+Put it on the first line of a header. The compiler then skips the file if it has already been included in the same source file, which is the same job as an include guard.
+
+- **Pros:** one line instead of three; no macro name to invent, so no clash when two headers pick the same guard name (one of them silently disappears); no risk of a typo between the `#ifndef` and the `#define`.
+- **Cons:** it isn't in the C++ standard, although GCC, Clang and MSVC all support it. The compiler recognizes the file by its location, so the same header reached by two different paths (symbolic links, copies, some network drives) can be included twice. Include guards don't have this problem.
+- **Both:** some projects use `#pragma once` and an include guard together.
