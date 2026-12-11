@@ -1,0 +1,27 @@
+Instructions for Claude
+--------------------------------------------
+
+Overall Goals
+------
+
+I'm developing a C++ "cheat sheet" as a convenient reference for myself. I have about twenty years of experience with the language, but am prone to forgetting how its more advanced features work. The cheat sheet will end up on my GitHub page.
+
+Stage 1
+------
+
+Create a file called README.md. The top-level header (#) will read: CPP Cheat Sheet
+
+The secondary headers (##) will be from the "15 core C++ features" list that you gave me. Please make each header short and put supporting text below the header. Use this example as a guide:
+
+## Static typing and type inference.
+
+Strong compile-time types, with `auto` and `decltype` to infer them.
+
+Then, make a table of contents at the top of the file.
+
+Stage 2
+------
+
+Look at the file CPP2/CPPCheatSheet.md. Please take each individual piece of C++ knowledge and put it under the appropriate level 2 (##) heading in the new README.md file. It's okay to create new level 3 - 5 (###, ####, etc.) headings as needed.
+
+Update the table of contents accordingly.
