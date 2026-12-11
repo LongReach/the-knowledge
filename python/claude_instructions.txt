@@ -16,4 +16,6 @@ Please add some level 3 headings (###). Each will be named after some Python fea
 Stage 2
 ------
 
-Digest my notes from Decorators.py, Dunder.py, PythonKnowledge.py, and PythonNotes.txt, and put the information 
+Digest my notes from Decorators.py, Dunder.py, PythonKnowledge.py, and PythonNotes.txt, and put the information into the appropriate places in the README.md file.
+
+Then generate a table of contents.

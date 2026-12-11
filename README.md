@@ -14,4 +14,12 @@ These notes began from a collection I created by hand. I've since used Claude to
 
 ## Contents
 
-TODO
+| Folder                | Purpose                                   | State      |
+|-----------------------|-------------------------------------------|------------|
+| [AI](./AI/)           | Machine-learning notes                    | Unfinished |
+| [cpp](./cpp/)         | C++ notes                                 | Finished   |
+| [general](./general/) | Notes on broad topics                     | Unfinished |
+| [git](./git/)         | git notes                                 | Unfinished |
+| [pine](./pine/)       | Pine notes                                | Unfinished |
+| [python](./python/)   | Python notes                              | Unfinished |
+| [tests](./tests/)     | Coding tests I've encountered in the past | Unfinished |
