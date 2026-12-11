@@ -1,0 +1,19 @@
+Instructions for Claude
+--------------------------------------------
+
+Overall Goals
+------
+
+I'm developing a Python "cheat sheet" as a convenient reference for myself. I have about seven years of experience with the language, but am prone to forgetting how its more advanced features work. The cheat sheet will end up on my GitHub page.
+
+Stage 1
+------
+
+There are three level 2 headings (##) in the local README.md: Basic Features, Intermediate Features, and Advanced Features.
+
+Please add some level 3 headings (###). Each will be named after some Python feature. Please choose the Python language features you deem appropriate.
+
+Stage 2
+------
+
+Digest my notes from Decorators.py, Dunder.py, PythonKnowledge.py, and PythonNotes.txt, and put the information 
