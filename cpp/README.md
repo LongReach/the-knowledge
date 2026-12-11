@@ -3,7 +3,7 @@
 ## Table of Contents
 
 1. [Compiling and Running](#1-compiling-and-running)
-2. [Static Typing and Type Inference](#2-static-typing-and-type-inference)
+2. [Types](#2-types)
    - [Fundamental Data Types](#fundamental-data-types)
    - [`auto`](#auto)
    - [`using`](#using)
@@ -79,7 +79,7 @@ g++ .\main.cpp -o .\main.exe
 
 ---
 
-## 2. Static Typing and Type Inference
+## 2. Types
 
 Strong compile-time types, with `auto` and `decltype` to infer them.
 
