@@ -36,4 +36,4 @@ Please give each level 2 header the same number as in the TOC. Example:
 Stage 4
 ------
 
-Go through the file cpp/CPPNotes.txt. For each entry, please create a section in the new README for it, under the most fitting level 2 section. If there isn't a best-fit level 2 section, make a new one.
+Go through the file cpp/CPPNotes.txt. For each entry, please create a section in the new README for it, under the most fitting level 2 section. If there isn't a best-fit level 2 section, make a new one. Ignore the Qt-related section at the bottom of the CPPNotes file.

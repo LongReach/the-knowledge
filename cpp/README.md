@@ -4,29 +4,39 @@
 
 1. [Compiling and Running](#1-compiling-and-running)
 2. [Static Typing and Type Inference](#2-static-typing-and-type-inference)
+   - [Fundamental Data Types](#fundamental-data-types)
    - [`auto`](#auto)
+   - [`using`](#using)
    - [`const`](#const)
      - [Basics](#basics)
      - [With Classes](#with-classes)
+   - [Casting](#casting)
 3. [Classes and Objects](#3-classes-and-objects)
    - [Basic Example](#basic-example)
+   - [Access Specifiers](#access-specifiers)
+   - [Copy Constructor](#copy-constructor)
    - [Static Members](#static-members)
 4. [Inheritance and Polymorphism](#4-inheritance-and-polymorphism)
    - [Inheritance](#inheritance)
    - [Virtual Functions](#virtual-functions)
+   - [Abstract Base Classes](#abstract-base-classes)
 5. [RAII](#5-raii)
 6. [Pointers and References](#6-pointers-and-references)
    - [Pointers](#pointers)
    - [References](#references)
+   - [Passing Arguments by Reference](#passing-arguments-by-reference)
    - [Function Pointers](#function-pointers)
 7. [Memory Management](#7-memory-management)
+   - [`new` and `delete`](#new-and-delete)
    - [`unique_ptr`](#unique_ptr)
    - [`shared_ptr`](#shared_ptr)
 8. [Templates](#8-templates)
    - [Example 1](#example-1)
    - [Example 2](#example-2)
+   - [`class` vs. `typename`](#class-vs-typename)
 9. [Concepts](#9-concepts)
 10. [Standard Template Library](#10-standard-template-library)
+    - [Arrays](#arrays)
     - [Vector](#vector)
     - [Map](#map)
     - [Other Containers](#other-containers)
@@ -39,10 +49,22 @@
     - [Rule of Five](#rule-of-five)
 12. [Lambda Expressions](#12-lambda-expressions)
 13. [Operator Overloading](#13-operator-overloading)
+    - [Overloading an Operator](#overloading-an-operator)
     - [Prefix vs. Postfix Increment](#prefix-vs-postfix-increment)
 14. [Exception Handling](#14-exception-handling)
 15. [Compile-Time Computation](#15-compile-time-computation)
 16. [Concurrency](#16-concurrency)
+17. [Operators and Control Flow](#17-operators-and-control-flow)
+    - [Logical Operators](#logical-operators)
+    - [Ternary Operator](#ternary-operator)
+    - [`sizeof`](#sizeof)
+    - [Loops](#loops)
+    - [`switch`](#switch)
+18. [Preprocessor](#18-preprocessor)
+    - [`#include`](#include)
+    - [`#define`](#define)
+    - [Conditional Compilation](#conditional-compilation)
+    - [Include Guards](#include-guards)
 
 ---
 
@@ -58,6 +80,31 @@ g++ .\main.cpp -o .\main.exe
 ## 2. Static Typing and Type Inference
 
 Strong compile-time types, with `auto` and `decltype` to infer them.
+
+### Fundamental Data Types
+
+| Type | Typical size | Notes |
+|------|--------------|-------|
+| `bool` | 1 byte | `true` / `false` |
+| `char` | 1 byte | Signed or unsigned depending on the compiler |
+| `short` | 2 bytes | |
+| `int` | 4 bytes | |
+| `long` | 4 or 8 bytes | 4 on Windows, 8 on 64-bit Linux and macOS |
+| `long long` | 8 bytes | |
+| `float` | 4 bytes | About 7 significant digits |
+| `double` | 8 bytes | About 15 significant digits |
+| `long double` | 8–16 bytes | Depends on the compiler |
+| `size_t` | 8 bytes on 64-bit | Unsigned; returned by `sizeof` and `.size()` |
+
+The standard only guarantees minimum sizes. When the exact size matters, use the fixed-width types:
+
+```cpp
+#include <cstdint>
+
+int8_t   a;   // exactly 8 bits
+int32_t  b;   // exactly 32 bits
+uint64_t c;   // unsigned, exactly 64 bits
+```
 
 ### `auto`
 
@@ -75,6 +122,20 @@ myMap[3] = "three";
 for (auto it = myMap.begin(); it != myMap.end(); ++it) {
     std::cout << it->first << " -> " << it->second << '\n';
 }
+```
+
+### `using`
+
+```cpp
+using namespace std;               // brings all of std into scope (avoid in header files)
+using std::cout;                   // brings in one name only
+
+using IntVec = std::vector<int>;   // type alias, the modern form of typedef
+typedef std::vector<int> IntVec2;  // older equivalent
+
+template <typename T>
+using Vec = std::vector<T>;        // alias template (typedef can't do this)
+Vec<double> v;                     // std::vector<double>
 ```
 
 ### `const`
@@ -100,6 +161,24 @@ public:
     ~MyClass();
     int getValue() const; // const promises not to modify object contents
 };
+```
+
+### Casting
+
+```cpp
+double d = 3.7;
+int a = (int)d;                    // C-style: tries the casts below in turn, unchecked
+int b = static_cast<int>(d);       // conversion between related types, checked at compile time
+
+Base* base = new Derived;
+Derived* der = dynamic_cast<Derived*>(base);  // checked at run time; nullptr if wrong type
+// dynamic_cast needs a polymorphic base (at least one virtual function).
+// On references, a failed dynamic_cast throws std::bad_cast.
+
+const int* cp = &x;
+int* p = const_cast<int*>(cp);     // removes const; writing through p is undefined if x is really const
+
+char* bytes = reinterpret_cast<char*>(&x);  // reinterprets the bits; low-level code only
 ```
 
 ---
@@ -140,6 +219,47 @@ int main() {
     return 0;
 }
 ```
+
+### Access Specifiers
+
+```cpp
+class Base {
+public:      // accessible from anywhere
+    int a;
+protected:   // accessible from this class and derived classes
+    int b;
+private:     // accessible from this class (and its friends) only
+    int c;
+};
+```
+
+- Members of a `class` are `private` by default; members of a `struct` are `public` by default.
+- Inheritance has an access level too: `class D : public B` keeps `B`'s access levels, `protected` makes `B`'s public members protected, and `private` makes everything private. Inheritance is `private` by default for a `class` and `public` for a `struct`.
+
+### Copy Constructor
+
+Runs when a new object is created from an existing one. Write your own when the class owns a resource that needs a deep copy.
+
+```cpp
+class Buffer {
+public:
+    Buffer(size_t n) : size_(n), data_(new int[n]) {}
+    Buffer(const Buffer& other)                       // copy constructor
+        : size_(other.size_), data_(new int[other.size_]) {
+        std::copy(other.data_, other.data_ + size_, data_);
+    }
+    ~Buffer() { delete[] data_; }
+private:
+    size_t size_;
+    int* data_;
+};
+
+Buffer a(10);
+Buffer b(a);     // copy constructor
+Buffer c = a;    // also the copy constructor, not assignment
+```
+
+If you need a copy constructor, you almost certainly need copy assignment and a destructor too. See [Rule of Five](#rule-of-five).
 
 ### Static Members
 
@@ -196,6 +316,17 @@ struct Circle : Shape {
 };
 ```
 
+### Abstract Base Classes
+
+A class with at least one pure virtual function (`= 0`) is abstract: it can't be instantiated. A derived class stays abstract until it overrides every pure virtual function.
+
+```cpp
+Shape s;           // ERROR: Shape is abstract
+Circle c;          // OK: Circle overrides area()
+Shape* p = &c;     // OK: pointers and references to an abstract class are fine
+p->area();         // calls Circle::area()
+```
+
 ---
 
 ## 5. RAII
@@ -229,6 +360,20 @@ int x = 10;
 int& r = x;     // r is an alias for x
 r = 20;         // x is now 20
 &r == &x;       // true—same address, same object
+```
+
+### Passing Arguments by Reference
+
+```cpp
+void byValue(int x)        { x = 1; }    // changes a copy
+void byReference(int& x)   { x = 1; }    // changes contents of the caller's variable
+void byPointer(int* x)     { *x = 1; }   // C style; the caller passes an address
+void byConstRef(const std::string& s);   // no copy and no changes: the usual choice for large objects
+
+int n = 0;
+byValue(n);       // n is still 0
+byReference(n);   // n is now 1
+byPointer(&n);    // n is 1
 ```
 
 ### Function Pointers
@@ -267,6 +412,23 @@ int main ()
 ## 7. Memory Management
 
 Manual allocation with `new` and `delete`, plus the smart pointers `std::unique_ptr`, `std::shared_ptr` and `std::weak_ptr`.
+
+### `new` and `delete`
+
+```cpp
+int* p = new int(5);              // one object
+delete p;
+
+int* arr = new int[10];           // an array
+delete[] arr;                     // arrays need delete[], not delete
+
+MyClass* obj = new MyClass(43);   // the constructor runs
+delete obj;                       // the destructor runs
+
+p = nullptr;                      // avoids a dangling pointer
+```
+
+Every `new` needs exactly one matching `delete`. Prefer smart pointers or containers, which do this for you.
 
 ### `unique_ptr`
 
@@ -333,6 +495,10 @@ T& Box<T>::get() {   // definition—must also be in the header
 }
 ```
 
+### `class` vs. `typename`
+
+`template <class T>` and `template <typename T>` mean exactly the same thing. The `template <...>` line goes directly before the function or class declaration.
+
 ---
 
 ## 9. Concepts
@@ -344,6 +510,20 @@ Named constraints on template parameters (C++20), which give clearer compile err
 ## 10. Standard Template Library
 
 Containers (`vector`, `map`, `unordered_map`), iterators and algorithms (`sort`, `find`, `transform`).
+
+### Arrays
+
+```cpp
+#include <array>
+
+int c_arr[5] = {1, 2, 3, 4, 5};              // C-style: fixed size, decays to a pointer
+int len = sizeof(c_arr) / sizeof(c_arr[0]);  // 5 (only works before it decays)
+
+std::array<int, 5> arr = {1, 2, 3, 4, 5};    // STL: just as fast, but knows its size
+arr.size();                                  // 5
+arr.at(10);                                  // throws std::out_of_range
+for (int x : arr) { /* ... */ }
+```
 
 ### Vector
 
@@ -487,6 +667,26 @@ Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and w
 
 Custom behavior for operators such as `+`, `==`, `<<` and `[]`, including the spaceship operator `<=>` (C++20).
 
+### Overloading an Operator
+
+```cpp
+#include <ostream>
+
+struct Vec2 {
+    double x, y;
+
+    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }
+    bool operator==(const Vec2& o) const = default;                     // C++20
+    Vec2& operator++()    { ++x; ++y; return *this; }                   // prefix: ++v
+    Vec2  operator++(int) { Vec2 old = *this; ++*this; return old; }    // postfix: v++ (dummy int)
+};
+
+// A non-member, so that the stream goes on the left: std::cout << v
+std::ostream& operator<<(std::ostream& os, const Vec2& v) {
+    return os << '(' << v.x << ", " << v.y << ')';
+}
+```
+
 ### Prefix vs. Postfix Increment
 
 ```cpp
@@ -547,3 +747,125 @@ int main() {
     return 0;
 }
 ```
+
+---
+
+## 17. Operators and Control Flow
+
+Logical and conditional operators, `sizeof`, loops and `switch`.
+
+### Logical Operators
+
+```cpp
+!a          // NOT
+a && b      // AND: b isn't evaluated if a is false
+a || b      // OR: b isn't evaluated if a is true
+not a; a and b; a or b;   // alternative spellings, also valid
+```
+
+### Ternary Operator
+
+```cpp
+int bigger = (a > b) ? a : b;   // condition ? result1 : result2
+```
+
+### `sizeof`
+
+```cpp
+sizeof(int);    // size of a type in bytes, e.g. 4
+sizeof x;       // size of a variable; parentheses are optional for expressions
+sizeof(char);   // always 1
+```
+
+Worked out at compile time. Returns a `size_t`.
+
+### Loops
+
+```cpp
+while (n < 10) { ++n; }
+
+do {                       // the body always runs at least once
+    ++n;
+} while (n < 10);
+
+for (int n = 0; n < 10; n++) { /* ... */ }
+
+for (int x : vec) { /* ... */ }    // range-based for
+for (auto& x : vec) { x *= 2; }    // by reference, to change the elements
+
+break;      // leaves the loop
+continue;   // skips to the next iteration
+```
+
+### `switch`
+
+```cpp
+switch (choice) {
+    case 1:
+        std::cout << "one\n";
+        break;              // without break, execution falls through to the next case
+    case 2:
+    case 3:                 // several values sharing one block
+        std::cout << "two or three\n";
+        break;
+    default:
+        std::cout << "something else\n";
+}
+```
+
+Works on integer and enum types only, not on strings.
+
+---
+
+## 18. Preprocessor
+
+Directives that change the source text before it's compiled.
+
+### `#include`
+
+```cpp
+#include <vector>       // standard and system headers: searches the system paths
+#include "MyClass.h"    // your own headers: searches the current directory first
+```
+
+### `#define`
+
+```cpp
+#define PI 3.14159               // object-like macro: plain text substitution
+#define SQUARE(x) ((x) * (x))    // function-like macro: parenthesize everything
+#undef PI
+```
+
+Macros ignore scope and types, and arguments can be evaluated more than once: `SQUARE(i++)` expands to `((i++) * (i++))`, which is undefined behavior. Prefer `constexpr double pi = 3.14159;` and ordinary (or `inline`) functions.
+
+### Conditional Compilation
+
+```cpp
+#ifdef DEBUG
+    std::cout << "debug build\n";
+#endif
+
+#if defined(_WIN32)
+    // Windows-only code
+#elif defined(__linux__)
+    // Linux-only code
+#else
+    // everything else
+#endif
+```
+
+Define a symbol from the command line with `g++ -DDEBUG main.cpp`.
+
+### Include Guards
+
+```cpp
+// MyClass.h
+#ifndef MYCLASS_H
+#define MYCLASS_H
+
+// ... declarations ...
+
+#endif
+```
+
+`#pragma once` at the top of the header does the same job. It isn't in the standard, but every major compiler supports it.
