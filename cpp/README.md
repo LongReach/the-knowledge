@@ -419,14 +419,14 @@ auto mul(A a, B b) -> decltype(a * b) {            // a trailing return type can
 #include <tuple>
 
 std::pair<int, int> divide(int a, int b) { return {a / b, a % b}; }
-
+// Next line unpacks the pair/tuple into two named variables
 auto [quotient, remainder] = divide(17, 5);   // structured bindings (C++17): 3 and 2
 
-std::tuple<std::string, int, bool> lookup();
-auto [name, age, found] = lookup();
+std::tuple<std::string, int, bool> lookup();  // function declaration
+auto [name, age, found] = lookup();           // another Python-like unpacking
 
-struct MinMax { int min, max; };               // a struct gives the values names
-MinMax min_max(const std::vector<int>& v);
+struct MinMax { int min, max; };              // a struct gives the values names
+MinMax min_max(const std::vector<int>& v);    // function declaration
 auto [lo, hi] = min_max({4, 1, 7});           // structured bindings work on structs too
 ```
 
@@ -523,8 +523,8 @@ Raw pointers, references (`&`), pointer arithmetic and `nullptr`.
 ### Pointers
 
 ```cpp
-int *p = &x;
-int y = *p;
+int *p = &x;   // using reference operator on x
+int y = *p;    // using dereference operator on p
 ```
 
 ### References
@@ -1009,9 +1009,11 @@ Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and w
 ### Syntax
 
 ```cpp
+// Define a lambda function
 auto add = [](int a, int b) { return a + b; };
 add(2, 3);                                       // 5
 
+// How to specify return type
 auto divide = [](double a, double b) -> double {  // explicit return type
     return a / b;
 };
@@ -1023,6 +1025,19 @@ Every lambda has its own unnamed type, so store one in `auto`, pass it as a temp
 
 ### Captures
 
+"Capturing" means using variables from the function in which lambda function is declared, same idea as with a function-declared-within-a-function in Python.
+
+Examples:
+```cpp
+int a = 10;
+auto by_value = [a]  { return a; };   // uses the value a has NOW, i.e. 10
+auto by_ref   = [&a] { return a; };   // uses whatever value a has at call time
+
+a = 20;
+std::cout << by_value() << ' ' << by_ref();   // prints: 10 20
+```
+
+Rules:
 ```cpp
 int x = 1, y = 2;
 
