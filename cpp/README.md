@@ -6,7 +6,11 @@
 2. [Static Typing and Type Inference](#static-typing-and-type-inference)
    - [`auto`](#auto)
    - [`const`](#const)
+     - [Basics](#basics)
+     - [With Classes](#with-classes)
 3. [Classes and Objects](#classes-and-objects)
+   - [Basic Example](#basic-example)
+   - [Static Members](#static-members)
 4. [Inheritance and Polymorphism](#inheritance-and-polymorphism)
    - [Inheritance](#inheritance)
    - [Virtual Functions](#virtual-functions)
@@ -14,10 +18,13 @@
 6. [Pointers and References](#pointers-and-references)
    - [Pointers](#pointers)
    - [References](#references)
+   - [Function Pointers](#function-pointers)
 7. [Memory Management](#memory-management)
    - [`unique_ptr`](#unique_ptr)
    - [`shared_ptr`](#shared_ptr)
 8. [Templates](#templates)
+   - [Example 1](#example-1)
+   - [Example 2](#example-2)
 9. [Concepts](#concepts)
 10. [Standard Template Library](#standard-template-library)
     - [Vector](#vector)
@@ -39,7 +46,7 @@
 
 ## Compiling and Running
 
-```sh
+```powershell
 g++ .\main.cpp -o .\main.exe
 .\main.exe
 ```
@@ -88,6 +95,7 @@ public:
     MyClass(int x);
     ~MyClass();
     int getValue() const; // const promises not to modify object contents
+};
 ```
 
 ## Classes and Objects
@@ -214,6 +222,9 @@ r = 20;         // x is now 20
 ### Function Pointers
 
 ```cpp
+#include <iostream>
+using namespace std;
+
 int addition (int a, int b)
 { return (a+b); }
 
@@ -268,7 +279,7 @@ auto b = a;                            // refcount = 2, both own it
 
 // From raw pointer
 Widget* raw = new Widget;
-std::shared_ptr<Widget> a(raw);  // creates control block
+std::shared_ptr<Widget> c(raw);  // creates control block
 
 // POTENTIAL DANGER: two objects could hold shared_ptrs to each other (use weak_ptr to break cycles)
 ```
@@ -339,6 +350,10 @@ int main() {
 ### Map
 
 ```cpp
+#include <map>
+#include <string>
+#include <iostream>
+
 int main() {
     std::map<int, std::string> myMap;
     myMap[1] = "one";
