@@ -12,31 +12,42 @@
      - [With Classes](#with-classes)
    - [Casting](#casting)
      - [`reinterpret_cast`](#reinterpret_cast)
-3. [Classes and Objects](#3-classes-and-objects)
-   - [Basic Example](#basic-example)
-   - [Access Specifiers](#access-specifiers)
-   - [Copy Constructor](#copy-constructor)
-   - [Static Members](#static-members)
-4. [Inheritance and Polymorphism](#4-inheritance-and-polymorphism)
-   - [Inheritance](#inheritance)
-   - [Virtual Functions](#virtual-functions)
-   - [Abstract Base Classes](#abstract-base-classes)
-5. [RAII](#5-raii)
-6. [Pointers and References](#6-pointers-and-references)
+3. [Operators and Control Flow](#3-operators-and-control-flow)
+   - [Logical Operators](#logical-operators)
+   - [Ternary Operator](#ternary-operator)
+   - [`sizeof`](#sizeof)
+   - [Loops](#loops)
+   - [`switch`](#switch)
+4. [Preprocessor](#4-preprocessor)
+   - [`#include`](#include)
+   - [`#define`](#define)
+   - [Conditional Compilation](#conditional-compilation)
+   - [Include Guards](#include-guards)
+     - [`#pragma once`](#pragma-once)
+5. [Pointers and References](#5-pointers-and-references)
    - [Pointers](#pointers)
    - [References](#references)
    - [Passing Arguments by Reference](#passing-arguments-by-reference)
    - [Function Pointers](#function-pointers)
-7. [Memory Management](#7-memory-management)
-   - [`new` and `delete`](#new-and-delete)
-   - [`unique_ptr`](#unique_ptr)
-   - [`shared_ptr`](#shared_ptr)
-8. [Templates](#8-templates)
-   - [Example 1](#example-1)
-   - [Example 2](#example-2)
-   - [`class` vs. `typename`](#class-vs-typename)
-9. [Concepts](#9-concepts)
-10. [Standard Template Library](#10-standard-template-library)
+6. [Classes and Objects](#6-classes-and-objects)
+   - [Basic Example](#basic-example)
+   - [Access Specifiers](#access-specifiers)
+   - [Copy Constructor](#copy-constructor)
+   - [Static Members](#static-members)
+7. [Inheritance and Polymorphism](#7-inheritance-and-polymorphism)
+   - [Inheritance](#inheritance)
+   - [Virtual Functions](#virtual-functions)
+   - [Abstract Base Classes](#abstract-base-classes)
+8. [Operator Overloading](#8-operator-overloading)
+   - [Overloading an Operator](#overloading-an-operator)
+   - [Prefix vs. Postfix Increment](#prefix-vs-postfix-increment)
+9. [Exception Handling](#9-exception-handling)
+10. [Memory Management](#10-memory-management)
+    - [`new` and `delete`](#new-and-delete)
+    - [`unique_ptr`](#unique_ptr)
+    - [`shared_ptr`](#shared_ptr)
+11. [RAII](#11-raii)
+12. [Standard Template Library](#12-standard-template-library)
     - [Arrays](#arrays)
     - [Vector](#vector)
     - [Map](#map)
@@ -45,28 +56,17 @@
       - [Construction](#construction)
       - [Access and Info](#access-and-info)
       - [Modification](#modification)
-11. [Move Semantics](#11-move-semantics)
+13. [Templates](#13-templates)
+    - [Example 1](#example-1)
+    - [Example 2](#example-2)
+    - [`class` vs. `typename`](#class-vs-typename)
+14. [Lambda Expressions](#14-lambda-expressions)
+15. [Move Semantics](#15-move-semantics)
     - [Rvalue References](#rvalue-references)
     - [Rule of Five](#rule-of-five)
-12. [Lambda Expressions](#12-lambda-expressions)
-13. [Operator Overloading](#13-operator-overloading)
-    - [Overloading an Operator](#overloading-an-operator)
-    - [Prefix vs. Postfix Increment](#prefix-vs-postfix-increment)
-14. [Exception Handling](#14-exception-handling)
-15. [Compile-Time Computation](#15-compile-time-computation)
-16. [Concurrency](#16-concurrency)
-17. [Operators and Control Flow](#17-operators-and-control-flow)
-    - [Logical Operators](#logical-operators)
-    - [Ternary Operator](#ternary-operator)
-    - [`sizeof`](#sizeof)
-    - [Loops](#loops)
-    - [`switch`](#switch)
-18. [Preprocessor](#18-preprocessor)
-    - [`#include`](#include)
-    - [`#define`](#define)
-    - [Conditional Compilation](#conditional-compilation)
-    - [Include Guards](#include-guards)
-      - [`#pragma once`](#pragma-once)
+16. [Concepts](#16-concepts)
+17. [Compile-Time Computation](#17-compile-time-computation)
+18. [Concurrency](#18-concurrency)
 
 ---
 
@@ -215,7 +215,213 @@ std::memcpy(&old, &x, sizeof old);                    // OK before C++20
 
 ---
 
-## 3. Classes and Objects
+## 3. Operators and Control Flow
+
+Logical and conditional operators, `sizeof`, loops and `switch`.
+
+### Logical Operators
+
+```cpp
+!a          // NOT
+a && b      // AND: b isn't evaluated if a is false
+a || b      // OR: b isn't evaluated if a is true
+not a; a and b; a or b;   // alternative spellings, also valid
+```
+
+### Ternary Operator
+
+```cpp
+int bigger = (a > b) ? a : b;   // condition ? result1 : result2
+```
+
+### `sizeof`
+
+```cpp
+sizeof(int);    // size of a type in bytes, e.g. 4
+sizeof x;       // size of a variable; parentheses are optional for expressions
+sizeof(char);   // always 1
+```
+
+Worked out at compile time. Returns a `size_t`.
+
+### Loops
+
+```cpp
+while (n < 10) { ++n; }
+
+do {                       // the body always runs at least once
+    ++n;
+} while (n < 10);
+
+for (int n = 0; n < 10; n++) { /* ... */ }
+
+for (int x : vec) { /* ... */ }    // range-based for
+for (auto& x : vec) { x *= 2; }    // by reference, to change the elements
+
+break;      // leaves the loop
+continue;   // skips to the next iteration
+```
+
+### `switch`
+
+```cpp
+switch (choice) {
+    case 1:
+        std::cout << "one\n";
+        break;              // without break, execution falls through to the next case
+    case 2:
+    case 3:                 // several values sharing one block
+        std::cout << "two or three\n";
+        break;
+    default:
+        std::cout << "something else\n";
+}
+```
+
+Works on integer and enum types only, not on strings.
+
+---
+
+## 4. Preprocessor
+
+Directives that change the source text before it's compiled.
+
+### `#include`
+
+```cpp
+#include <vector>       // standard and system headers: searches the system paths
+#include "MyClass.h"    // your own headers: searches the current directory first
+```
+
+### `#define`
+
+```cpp
+#define PI 3.14159               // object-like macro: plain text substitution
+#define SQUARE(x) ((x) * (x))    // function-like macro: parenthesize everything
+#undef PI
+```
+
+Macros ignore scope and types, and arguments can be evaluated more than once: `SQUARE(i++)` expands to `((i++) * (i++))`, which is undefined behavior. Prefer `constexpr double pi = 3.14159;` and ordinary (or `inline`) functions.
+
+### Conditional Compilation
+
+```cpp
+#ifdef DEBUG
+    std::cout << "debug build\n";
+#endif
+
+#if defined(_WIN32)
+    // Windows-only code
+#elif defined(__linux__)
+    // Linux-only code
+#else
+    // everything else
+#endif
+```
+
+Define a symbol from the command line with `g++ -DDEBUG main.cpp`.
+
+### Include Guards
+
+```cpp
+// MyClass.h
+#ifndef MYCLASS_H
+#define MYCLASS_H
+
+// ... declarations ...
+
+#endif
+```
+
+#### `#pragma once`
+
+```cpp
+// MyClass.h
+#pragma once
+
+class MyClass {
+    // ...
+};
+```
+
+Put it on the first line of a header. The compiler then skips the file if it has already been included in the same source file, which is the same job as an include guard.
+
+- **Pros:** one line instead of three; no macro name to invent, so no clash when two headers pick the same guard name (one of them silently disappears); no risk of a typo between the `#ifndef` and the `#define`.
+- **Cons:** it isn't in the C++ standard, although GCC, Clang and MSVC all support it. The compiler recognizes the file by its location, so the same header reached by two different paths (symbolic links, copies, some network drives) can be included twice. Include guards don't have this problem.
+- **Both:** some projects use `#pragma once` and an include guard together.
+
+---
+
+## 5. Pointers and References
+
+Raw pointers, references (`&`), pointer arithmetic and `nullptr`.
+
+### Pointers
+
+```cpp
+int *p = &x;
+int y = *p;
+```
+
+### References
+
+Once bound to something, a reference can never be bound to something else.
+
+```cpp
+int x = 10;
+int& r = x;     // r is an alias for x
+r = 20;         // x is now 20
+&r == &x;       // true—same address, same object
+```
+
+### Passing Arguments by Reference
+
+```cpp
+void byValue(int x)        { x = 1; }    // changes a copy
+void byReference(int& x)   { x = 1; }    // changes contents of the caller's variable
+void byPointer(int* x)     { *x = 1; }   // C style; the caller passes an address
+void byConstRef(const std::string& s);   // no copy and no changes: the usual choice for large objects
+
+int n = 0;
+byValue(n);       // n is still 0
+byReference(n);   // n is now 1
+byPointer(&n);    // n is 1
+```
+
+### Function Pointers
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int addition (int a, int b)
+{ return (a+b); }
+
+int subtraction (int a, int b)
+{ return (a-b); }
+
+int operation (int x, int y, int (*functocall)(int,int))
+{
+  int g;
+  g = (*functocall)(x,y);
+  return (g);
+}
+
+int main ()
+{
+  int m,n;
+  int (*minus)(int,int) = subtraction;
+
+  m = operation (7, 5, addition);
+  n = operation (20, m, minus);
+  cout <<n;
+  return 0;
+}
+```
+
+---
+
+## 6. Classes and Objects
 
 Encapsulation with `public`, `private` and `protected`, plus constructors and destructors.
 
@@ -321,7 +527,7 @@ int main () {
 
 ---
 
-## 4. Inheritance and Polymorphism
+## 7. Inheritance and Polymorphism
 
 Single and multiple inheritance, `virtual` functions, abstract classes, and `override` and `final`.
 
@@ -361,87 +567,65 @@ p->area();         // calls Circle::area()
 
 ---
 
-## 5. RAII
+## 8. Operator Overloading
 
-Resource Acquisition Is Initialization: resources are tied to object lifetime, so they are released automatically when the object goes out of scope.
+Custom behavior for operators such as `+`, `==`, `<<` and `[]`, including the spaceship operator `<=>` (C++20).
+
+### Overloading an Operator
 
 ```cpp
-// f is destroyed automatically when it goes out of scope — no need to close by hand
-std::ifstream f("data.txt");
+#include <ostream>
+
+struct Vec2 {
+    double x, y;
+
+    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }
+    bool operator==(const Vec2& o) const = default;                     // C++20
+    Vec2& operator++()    { ++x; ++y; return *this; }                   // prefix: ++v
+    Vec2  operator++(int) { Vec2 old = *this; ++*this; return old; }    // postfix: v++ (dummy int)
+};
+
+// A non-member, so that the stream goes on the left: std::cout << v
+std::ostream& operator<<(std::ostream& os, const Vec2& v) {
+    return os << '(' << v.x << ", " << v.y << ')';
+}
+```
+
+### Prefix vs. Postfix Increment
+
+```cpp
+x = ++i; // x gets post-increment value of i (i's new value)
+x = i++; // x gets pre-increment value of i (i's old value)
 ```
 
 ---
 
-## 6. Pointers and References
+## 9. Exception Handling
 
-Raw pointers, references (`&`), pointer arithmetic and `nullptr`.
-
-### Pointers
-
-```cpp
-int *p = &x;
-int y = *p;
-```
-
-### References
-
-Once bound to something, a reference can never be bound to something else.
-
-```cpp
-int x = 10;
-int& r = x;     // r is an alias for x
-r = 20;         // x is now 20
-&r == &x;       // true—same address, same object
-```
-
-### Passing Arguments by Reference
-
-```cpp
-void byValue(int x)        { x = 1; }    // changes a copy
-void byReference(int& x)   { x = 1; }    // changes contents of the caller's variable
-void byPointer(int* x)     { *x = 1; }   // C style; the caller passes an address
-void byConstRef(const std::string& s);   // no copy and no changes: the usual choice for large objects
-
-int n = 0;
-byValue(n);       // n is still 0
-byReference(n);   // n is now 1
-byPointer(&n);    // n is 1
-```
-
-### Function Pointers
+`try`, `catch` and `throw`, the standard exception hierarchy, and `noexcept`.
 
 ```cpp
 #include <iostream>
+#include <stdexcept>
 using namespace std;
 
-int addition (int a, int b)
-{ return (a+b); }
-
-int subtraction (int a, int b)
-{ return (a-b); }
-
-int operation (int x, int y, int (*functocall)(int,int))
-{
-  int g;
-  g = (*functocall)(x,y);
-  return (g);
-}
-
-int main ()
-{
-  int m,n;
-  int (*minus)(int,int) = subtraction;
-
-  m = operation (7, 5, addition);
-  n = operation (20, m, minus);
-  cout <<n;
-  return 0;
+int main() {
+    try {
+        int x = 10, y = 0;
+        if (y == 0)
+            throw runtime_error("Divide by zero error");
+        cout << "Result: " << x / y << endl;
+    }
+    catch (const runtime_error& e) {
+        cout << "Exception caught: " << e.what() << endl;
+    }
+    return 0;
 }
 ```
 
 ---
 
-## 7. Memory Management
+## 10. Memory Management
 
 Manual allocation with `new` and `delete`, plus the smart pointers `std::unique_ptr`, `std::shared_ptr` and `std::weak_ptr`.
 
@@ -494,52 +678,18 @@ std::shared_ptr<Widget> c(raw);  // creates control block
 
 ---
 
-## 8. Templates
+## 11. RAII
 
-Generic programming with function and class templates, variadic templates and template specialization.
-
-### Example 1
+Resource Acquisition Is Initialization: resources are tied to object lifetime, so they are released automatically when the object goes out of scope.
 
 ```cpp
-template <class SomeType>
-SomeType sum (SomeType a, SomeType b)
-{
-  return a+b;
-}
+// f is destroyed automatically when it goes out of scope — no need to close by hand
+std::ifstream f("data.txt");
 ```
-
-### Example 2
-
-All of this goes in a header file (`Box.h`).
-
-```cpp
-template <typename T>
-class Box {
-public:
-    T& get();   // declaration
-private:
-    T value_;
-};
-
-template <typename T>
-T& Box<T>::get() {   // definition—must also be in the header
-    return value_;
-}
-```
-
-### `class` vs. `typename`
-
-`template <class T>` and `template <typename T>` mean exactly the same thing. The `template <...>` line goes directly before the function or class declaration.
 
 ---
 
-## 9. Concepts
-
-Named constraints on template parameters (C++20), which give clearer compile errors.
-
----
-
-## 10. Standard Template Library
+## 12. Standard Template Library
 
 Containers (`vector`, `map`, `unordered_map`), iterators and algorithms (`sort`, `find`, `transform`).
 
@@ -649,7 +799,52 @@ s.clear();                  // empty
 
 ---
 
-## 11. Move Semantics
+## 13. Templates
+
+Generic programming with function and class templates, variadic templates and template specialization.
+
+### Example 1
+
+```cpp
+template <class SomeType>
+SomeType sum (SomeType a, SomeType b)
+{
+  return a+b;
+}
+```
+
+### Example 2
+
+All of this goes in a header file (`Box.h`).
+
+```cpp
+template <typename T>
+class Box {
+public:
+    T& get();   // declaration
+private:
+    T value_;
+};
+
+template <typename T>
+T& Box<T>::get() {   // definition—must also be in the header
+    return value_;
+}
+```
+
+### `class` vs. `typename`
+
+`template <class T>` and `template <typename T>` mean exactly the same thing. The `template <...>` line goes directly before the function or class declaration.
+
+---
+
+## 14. Lambda Expressions
+
+Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and with algorithms.
+
+---
+
+## 15. Move Semantics
 
 Rvalue references (`&&`), `std::move`, perfect forwarding, and move constructors and move assignment.
 
@@ -689,77 +884,19 @@ private:
 
 ---
 
-## 12. Lambda Expressions
+## 16. Concepts
 
-Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and with algorithms.
-
----
-
-## 13. Operator Overloading
-
-Custom behavior for operators such as `+`, `==`, `<<` and `[]`, including the spaceship operator `<=>` (C++20).
-
-### Overloading an Operator
-
-```cpp
-#include <ostream>
-
-struct Vec2 {
-    double x, y;
-
-    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }
-    bool operator==(const Vec2& o) const = default;                     // C++20
-    Vec2& operator++()    { ++x; ++y; return *this; }                   // prefix: ++v
-    Vec2  operator++(int) { Vec2 old = *this; ++*this; return old; }    // postfix: v++ (dummy int)
-};
-
-// A non-member, so that the stream goes on the left: std::cout << v
-std::ostream& operator<<(std::ostream& os, const Vec2& v) {
-    return os << '(' << v.x << ", " << v.y << ')';
-}
-```
-
-### Prefix vs. Postfix Increment
-
-```cpp
-x = ++i; // x gets post-increment value of i (i's new value)
-x = i++; // x gets pre-increment value of i (i's old value)
-```
+Named constraints on template parameters (C++20), which give clearer compile errors.
 
 ---
 
-## 14. Exception Handling
-
-`try`, `catch` and `throw`, the standard exception hierarchy, and `noexcept`.
-
-```cpp
-#include <iostream>
-#include <stdexcept>
-using namespace std;
-
-int main() {
-    try {
-        int x = 10, y = 0;
-        if (y == 0)
-            throw runtime_error("Divide by zero error");
-        cout << "Result: " << x / y << endl;
-    }
-    catch (const runtime_error& e) {
-        cout << "Exception caught: " << e.what() << endl;
-    }
-    return 0;
-}
-```
-
----
-
-## 15. Compile-Time Computation
+## 17. Compile-Time Computation
 
 `constexpr`, `consteval`, `static_assert` and template metaprogramming.
 
 ---
 
-## 16. Concurrency
+## 18. Concurrency
 
 `std::thread`, `std::mutex`, `std::atomic`, `std::async` and `std::future`, plus coroutines (C++20).
 
@@ -779,140 +916,3 @@ int main() {
     return 0;
 }
 ```
-
----
-
-## 17. Operators and Control Flow
-
-Logical and conditional operators, `sizeof`, loops and `switch`.
-
-### Logical Operators
-
-```cpp
-!a          // NOT
-a && b      // AND: b isn't evaluated if a is false
-a || b      // OR: b isn't evaluated if a is true
-not a; a and b; a or b;   // alternative spellings, also valid
-```
-
-### Ternary Operator
-
-```cpp
-int bigger = (a > b) ? a : b;   // condition ? result1 : result2
-```
-
-### `sizeof`
-
-```cpp
-sizeof(int);    // size of a type in bytes, e.g. 4
-sizeof x;       // size of a variable; parentheses are optional for expressions
-sizeof(char);   // always 1
-```
-
-Worked out at compile time. Returns a `size_t`.
-
-### Loops
-
-```cpp
-while (n < 10) { ++n; }
-
-do {                       // the body always runs at least once
-    ++n;
-} while (n < 10);
-
-for (int n = 0; n < 10; n++) { /* ... */ }
-
-for (int x : vec) { /* ... */ }    // range-based for
-for (auto& x : vec) { x *= 2; }    // by reference, to change the elements
-
-break;      // leaves the loop
-continue;   // skips to the next iteration
-```
-
-### `switch`
-
-```cpp
-switch (choice) {
-    case 1:
-        std::cout << "one\n";
-        break;              // without break, execution falls through to the next case
-    case 2:
-    case 3:                 // several values sharing one block
-        std::cout << "two or three\n";
-        break;
-    default:
-        std::cout << "something else\n";
-}
-```
-
-Works on integer and enum types only, not on strings.
-
----
-
-## 18. Preprocessor
-
-Directives that change the source text before it's compiled.
-
-### `#include`
-
-```cpp
-#include <vector>       // standard and system headers: searches the system paths
-#include "MyClass.h"    // your own headers: searches the current directory first
-```
-
-### `#define`
-
-```cpp
-#define PI 3.14159               // object-like macro: plain text substitution
-#define SQUARE(x) ((x) * (x))    // function-like macro: parenthesize everything
-#undef PI
-```
-
-Macros ignore scope and types, and arguments can be evaluated more than once: `SQUARE(i++)` expands to `((i++) * (i++))`, which is undefined behavior. Prefer `constexpr double pi = 3.14159;` and ordinary (or `inline`) functions.
-
-### Conditional Compilation
-
-```cpp
-#ifdef DEBUG
-    std::cout << "debug build\n";
-#endif
-
-#if defined(_WIN32)
-    // Windows-only code
-#elif defined(__linux__)
-    // Linux-only code
-#else
-    // everything else
-#endif
-```
-
-Define a symbol from the command line with `g++ -DDEBUG main.cpp`.
-
-### Include Guards
-
-```cpp
-// MyClass.h
-#ifndef MYCLASS_H
-#define MYCLASS_H
-
-// ... declarations ...
-
-#endif
-```
-
-#### `#pragma once`
-
-```cpp
-// MyClass.h
-#pragma once
-
-class MyClass {
-    // ...
-};
-```
-
-Put it on the first line of a header. The compiler then skips the file if it has already been included in the same source file, which is the same job as an include guard.
-
-- **Pros:** one line instead of three; no macro name to invent, so no clash when two headers pick the same guard name (one of them silently disappears); no risk of a typo between the `#ifndef` and the `#define`.
-- **Cons:** it isn't in the C++ standard, although GCC, Clang and MSVC all support it. The compiler recognizes the file by its location, so the same header reached by two different paths (symbolic links, copies, some network drives) can be included twice. Include guards don't have this problem.
-- **Both:** some projects use `#pragma once` and an include guard together.
