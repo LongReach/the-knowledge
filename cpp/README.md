@@ -61,12 +61,36 @@
     - [Example 2](#example-2)
     - [`class` vs. `typename`](#class-vs-typename)
 14. [Lambda Expressions](#14-lambda-expressions)
+    - [Syntax](#syntax)
+    - [Captures](#captures)
+    - [`mutable`](#mutable)
+    - [Generic Lambdas](#generic-lambdas)
+    - [With Algorithms](#with-algorithms)
+    - [`std::function`](#stdfunction)
 15. [Move Semantics](#15-move-semantics)
     - [Rvalue References](#rvalue-references)
     - [Rule of Five](#rule-of-five)
 16. [Concepts](#16-concepts)
+    - [Constraining a Template](#constraining-a-template)
+    - [Writing a Concept](#writing-a-concept)
+    - [Requires Expressions](#requires-expressions)
+    - [Common Standard Concepts](#common-standard-concepts)
 17. [Compile-Time Computation](#17-compile-time-computation)
+    - [`constexpr`](#constexpr)
+    - [`consteval` and `constinit`](#consteval-and-constinit)
+    - [`if constexpr`](#if-constexpr)
+    - [`static_assert`](#static_assert)
+    - [Type Traits](#type-traits)
+    - [Template Metaprogramming](#template-metaprogramming)
 18. [Concurrency](#18-concurrency)
+    - [Threads](#threads)
+      - [Passing Arguments](#passing-arguments)
+      - [`std::jthread` (C++20)](#stdjthread-c20)
+    - [Mutexes and Locks](#mutexes-and-locks)
+    - [Atomics](#atomics)
+    - [Futures and `async`](#futures-and-async)
+    - [Condition Variables](#condition-variables)
+    - [Coroutines (C++20)](#coroutines-c20)
 
 ---
 
@@ -842,6 +866,96 @@ T& Box<T>::get() {   // definition—must also be in the header
 
 Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and with algorithms.
 
+### Syntax
+
+```cpp
+auto add = [](int a, int b) { return a + b; };
+add(2, 3);                                       // 5
+
+auto divide = [](double a, double b) -> double {  // explicit return type
+    return a / b;
+};
+
+[] { std::cout << "called immediately\n"; }();   // () is optional when there are no parameters
+```
+
+Every lambda has its own unnamed type, so store one in `auto`, pass it as a template parameter, or wrap it in `std::function`.
+
+### Captures
+
+```cpp
+int x = 1, y = 2;
+
+[]      { /* ... */ };   // captures nothing
+[x]     { /* ... */ };   // x by value: a copy, taken when the lambda is created
+[&x]    { /* ... */ };   // x by reference
+[=]     { /* ... */ };   // everything it uses, by value
+[&]     { /* ... */ };   // everything it uses, by reference
+[=, &y] { /* ... */ };   // everything by value, except y by reference
+[&, x]  { /* ... */ };   // everything by reference, except x by value
+
+[this]  { /* ... */ };   // inside a member function: members, through the this pointer
+[*this] { /* ... */ };   // a copy of the whole object (C++17)
+
+[n = x + 1] { /* ... */ };           // init-capture (C++14): a new variable from any expression
+[p = std::move(ptr)] { /* ... */ };  // init-capture can move in move-only types like unique_ptr
+```
+
+- Variables captured by value are `const` inside the lambda unless it's declared `mutable`.
+- A lambda that captures by reference must not outlive what it captured. Watch out when returning a lambda, storing it, or handing it to a thread.
+- Global and `static` variables aren't captured; the lambda uses them directly.
+- `[=]` capturing `this` implicitly is deprecated in C++20. Write `[=, this]` instead.
+
+### `mutable`
+
+```cpp
+int count = 0;
+auto counter = [count]() mutable { return ++count; };   // changes its own copy
+counter();   // 1
+counter();   // 2
+// count is still 0
+```
+
+### Generic Lambdas
+
+```cpp
+auto print = [](const auto& v) { std::cout << v << '\n'; };   // C++14: works like a template
+print(42);
+print("hello");
+
+auto sum = []<typename T>(T a, T b) { return a + b; };         // C++20: a named template parameter
+sum(1, 2);       // OK
+sum(1, 2.5);     // ERROR: T can't be both int and double
+```
+
+### With Algorithms
+
+```cpp
+std::vector<int> v = {5, 2, 8, 1, 9};
+
+std::sort(v.begin(), v.end(), [](int a, int b) { return a > b; });   // descending: 9 8 5 2 1
+
+int limit = 4;
+auto n = std::count_if(v.begin(), v.end(), [limit](int x) { return x > limit; });   // 3
+
+std::erase_if(v, [](int x) { return x % 2 == 0; });   // C++20: removes the even numbers
+```
+
+### `std::function`
+
+```cpp
+#include <functional>
+
+std::function<int(int, int)> op = [](int a, int b) { return a * b; };
+op(3, 4);                    // 12
+op = std::plus<int>{};      // holds any callable with a matching signature
+
+std::vector<std::function<void()>> callbacks;   // different lambdas in one container
+callbacks.push_back([] { std::cout << "first\n"; });
+```
+
+`std::function` has a cost: a call through it can't be inlined, and it may allocate memory. To just accept a callable as a parameter, a template or an `auto` parameter is cheaper. Use `std::function` when you need to store one.
+
 ---
 
 ## 15. Move Semantics
@@ -888,17 +1002,206 @@ private:
 
 Named constraints on template parameters (C++20), which give clearer compile errors.
 
+### Constraining a Template
+
+Three ways to write the same constraint:
+
+```cpp
+#include <concepts>
+
+template <typename T>
+    requires std::integral<T>                // 1. a requires clause
+T twice(T x) { return x * 2; }
+
+template <std::integral T>                    // 2. the concept in place of typename
+T twice2(T x) { return x * 2; }
+
+auto twice3(std::integral auto x) { return x * 2; }   // 3. abbreviated function template
+
+twice(4);      // OK
+twice(4.5);    // ERROR: and the message says double doesn't satisfy std::integral
+```
+
+### Writing a Concept
+
+```cpp
+template <typename T>
+concept HasArea = requires(const T& s) {
+    { s.area() } -> std::convertible_to<double>;   // area() must exist and return something like a double
+    s.name();                                      // name() must exist; any return type
+};
+
+template <typename T>
+concept Number = std::integral<T> || std::floating_point<T>;   // combine concepts with && and ||
+
+double total_area(const HasArea auto& a, const HasArea auto& b) {
+    return a.area() + b.area();
+}
+```
+
+### Requires Expressions
+
+The four kinds of requirement that can go inside `requires { }`:
+
+```cpp
+template <typename T>
+concept SmallContainer = requires(T c) {
+    typename T::value_type;                         // type: the nested type must exist
+    c.begin();                                      // simple: the expression must compile
+    { c.size() } -> std::same_as<std::size_t>;      // compound: also checks the result type
+    requires sizeof(typename T::value_type) <= 8;   // nested: the condition must be true
+};
+
+static_assert(SmallContainer<std::vector<int>>);
+static_assert(!SmallContainer<int>);
+```
+
+A `requires` expression also works on its own, without a named concept:
+
+```cpp
+template <typename T>
+std::size_t length(const T& x) {
+    if constexpr (requires { x.size(); })
+        return x.size();
+    else
+        return 1;
+}
+```
+
+### Common Standard Concepts
+
+| Concept | Satisfied when |
+|---------|----------------|
+| `std::integral<T>` | `T` is an integer type (including `bool` and `char`) |
+| `std::floating_point<T>` | `T` is `float`, `double` or `long double` |
+| `std::same_as<T, U>` | `T` and `U` are the same type |
+| `std::convertible_to<From, To>` | `From` converts implicitly to `To` |
+| `std::derived_from<D, B>` | `D` publicly inherits from `B` |
+| `std::invocable<F, Args...>` | `F` can be called with `Args...` |
+| `std::equality_comparable<T>` | `T` supports `==` and `!=` |
+| `std::totally_ordered<T>` | `T` supports `<`, `>`, `<=` and `>=` |
+| `std::copyable<T>` / `std::movable<T>` | `T` can be copied / moved |
+| `std::ranges::range<R>` | `R` has `begin()` and `end()` (in `<ranges>`) |
+
 ---
 
 ## 17. Compile-Time Computation
 
 `constexpr`, `consteval`, `static_assert` and template metaprogramming.
 
+### `constexpr`
+
+```cpp
+constexpr int square(int x) { return x * x; }   // can run at compile time or at run time
+
+constexpr int a = square(5);   // worked out by the compiler (a is also const)
+int b = square(n);             // also fine: n is only known at run time, so this runs at run time
+
+int arr[square(3)];            // an array size must be a compile-time constant: OK
+```
+
+`constexpr` functions can use loops and local variables (C++14), and since C++20 also `try` blocks, virtual calls, and `std::vector` or `std::string` as long as they're freed before the function returns.
+
+### `consteval` and `constinit`
+
+```cpp
+consteval int cube(int x) { return x * x * x; }   // C++20: must run at compile time
+constexpr int c = cube(3);    // OK
+int d = cube(n);              // ERROR: n isn't known at compile time
+
+constinit int counter = 42;   // C++20: initialized at compile time, but not const
+counter++;                    // OK
+```
+
+`constinit` only applies to global, `static` and `thread_local` variables. It guarantees there's no run-time initialization, which avoids the *static initialization order fiasco*.
+
+### `if constexpr`
+
+```cpp
+#include <string>
+#include <type_traits>
+
+template <typename T>
+std::string describe(const T& x) {
+    if constexpr (std::is_integral_v<T>)
+        return "integer: " + std::to_string(x);
+    else if constexpr (std::is_floating_point_v<T>)
+        return "floating point: " + std::to_string(x);
+    else
+        return "something else";
+}
+
+describe(42);              // "integer: 42"
+describe("hi");            // "something else"
+```
+
+The branches that aren't taken are never compiled for that `T`, so `std::to_string(x)` doesn't have to work for every type.
+
+### `static_assert`
+
+```cpp
+static_assert(sizeof(int) == 4, "this code assumes a 32-bit int");
+static_assert(sizeof(void*) == 8);   // C++17: the message is optional
+
+template <typename T>
+class Packet {
+    static_assert(std::is_trivially_copyable_v<T>, "T must be trivially copyable");
+};
+```
+
+### Type Traits
+
+```cpp
+#include <type_traits>
+
+static_assert(std::is_integral_v<int>);
+static_assert(std::is_pointer_v<int*>);
+static_assert(std::is_same_v<int, int>);
+static_assert(std::is_base_of_v<Shape, Circle>);
+
+using A = std::remove_reference_t<int&>;          // int
+using B = std::remove_cvref_t<const int&>;        // int (C++20)
+using C = std::decay_t<int[5]>;                   // int*
+using D = std::conditional_t<true, int, double>;  // int
+```
+
+`_v` gives a trait's `bool` value and `_t` gives its resulting type. They're shorthand for `::value` and `::type`.
+
+### Template Metaprogramming
+
+The classic approach is recursive templates, with a specialization to stop the recursion:
+
+```cpp
+template <unsigned N>
+struct Factorial {
+    static constexpr unsigned long long value = N * Factorial<N - 1>::value;
+};
+
+template <>
+struct Factorial<0> {
+    static constexpr unsigned long long value = 1;
+};
+
+static_assert(Factorial<5>::value == 120);
+```
+
+A `constexpr` function now does the same job far more readably:
+
+```cpp
+constexpr unsigned long long factorial(unsigned n) {
+    return n <= 1 ? 1 : n * factorial(n - 1);
+}
+
+static_assert(factorial(5) == 120);
+```
+
 ---
 
 ## 18. Concurrency
 
 `std::thread`, `std::mutex`, `std::atomic`, `std::async` and `std::future`, plus coroutines (C++20).
+
+### Threads
 
 ```cpp
 #include <iostream>
@@ -916,3 +1219,145 @@ int main() {
     return 0;
 }
 ```
+
+#### Passing Arguments
+
+```cpp
+void work(int a, int b);
+void work_ref(int& x);
+
+int x = 0;
+std::thread t1(work, 1, 2);              // arguments are copied into the thread
+std::thread t2(work_ref, std::ref(x));   // std::ref passes a reference instead
+std::thread t3([] { std::cout << "a lambda works too\n"; });
+
+t1.join();     // waits for the thread to finish
+t2.join();
+t3.detach();   // lets it run on its own
+```
+
+Every `std::thread` must be joined or detached before it's destroyed. Otherwise the program calls `std::terminate`.
+
+#### `std::jthread` (C++20)
+
+```cpp
+std::jthread jt([](std::stop_token st) {
+    while (!st.stop_requested()) {
+        // ... work ...
+    }
+});
+
+jt.request_stop();   // asks it to finish
+// no join() needed: the destructor requests a stop and joins
+```
+
+### Mutexes and Locks
+
+```cpp
+#include <mutex>
+
+std::mutex m;
+int counter = 0;
+
+void increment() {
+    std::lock_guard<std::mutex> lock(m);   // locks now, unlocks when lock goes out of scope (RAII)
+    ++counter;
+}
+
+std::mutex a, b;
+
+void transfer() {
+    std::scoped_lock lock(a, b);   // C++17: locks several mutexes at once without deadlocking
+    // ...
+}
+
+void flexible() {
+    std::unique_lock<std::mutex> lock(m);   // like lock_guard, but can unlock early and relock,
+    // ...                                  // and it's the one condition variables need
+    lock.unlock();
+}
+```
+
+- Avoid calling `m.lock()` and `m.unlock()` yourself: if an exception is thrown in between, the mutex stays locked.
+- For many readers and one writer, use `std::shared_mutex` with `std::shared_lock` for reading and `std::unique_lock` for writing.
+
+### Atomics
+
+```cpp
+#include <atomic>
+
+std::atomic<int> hits{0};
+hits++;               // thread-safe, no mutex needed
+hits.fetch_add(5);
+int now = hits.load();
+hits.store(0);
+
+std::atomic<bool> done{false};   // a simple flag shared between threads
+```
+
+An atomic protects one variable. When several values have to change together, use a mutex.
+
+### Futures and `async`
+
+```cpp
+#include <future>
+
+int compute(int x) { return x * x; }
+
+std::future<int> f = std::async(std::launch::async, compute, 7);   // runs on another thread
+// ... do other work ...
+int result = f.get();   // waits for the result: 49. get() can only be called once.
+
+// A promise sets a value in one thread that a future reads in another
+std::promise<int> p;
+std::future<int> fp = p.get_future();
+std::thread t([&p] { p.set_value(42); });
+int answer = fp.get();   // 42
+t.join();
+```
+
+- An exception thrown by the task is rethrown by `get()`.
+- Without `std::launch::async`, the library may defer the task and run it inside `get()` instead.
+
+### Condition Variables
+
+```cpp
+#include <condition_variable>
+
+std::mutex m;
+std::condition_variable cv;
+bool ready = false;
+
+void waiter() {
+    std::unique_lock<std::mutex> lock(m);
+    cv.wait(lock, [] { return ready; });   // unlocks while waiting; the check handles spurious wakeups
+    // ... ready is true and m is locked here ...
+}
+
+void notifier() {
+    {
+        std::lock_guard<std::mutex> lock(m);
+        ready = true;
+    }
+    cv.notify_one();   // or notify_all()
+}
+```
+
+### Coroutines (C++20)
+
+A coroutine is a function that can pause and resume. Any function that uses `co_await`, `co_yield` or `co_return` is one.
+
+```cpp
+#include <generator>   // C++23
+
+std::generator<int> count_to(int n) {
+    for (int i = 1; i <= n; ++i)
+        co_yield i;   // hands back a value and pauses here
+}
+
+for (int x : count_to(3))
+    std::cout << x;   // 123
+```
+
+- C++20 only provides the language machinery. You write the coroutine's return type yourself or use a library. C++23 adds `std::generator`.
+- Coroutines aren't threads: a coroutine runs on whichever thread resumes it.
