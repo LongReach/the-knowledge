@@ -1,5 +1,8 @@
 # CPP Cheat Sheet
 
+![](../images/Dune1984Humor.jpg)    
+`Some features are more intuitive than others`
+
 ## Table of Contents
 
 1. [Compiling and Running](#1-compiling-and-running)
@@ -18,36 +21,45 @@
    - [`sizeof`](#sizeof)
    - [Loops](#loops)
    - [`switch`](#switch)
-4. [Preprocessor](#4-preprocessor)
+4. [Functions](#4-functions)
+   - [Declaration and Definition](#declaration-and-definition)
+   - [Choosing a Parameter Type](#choosing-a-parameter-type)
+   - [Function Overloading](#function-overloading)
+   - [Default Arguments](#default-arguments)
+   - [`inline`](#inline)
+   - [Return Types](#return-types)
+   - [Returning Multiple Values](#returning-multiple-values)
+   - [`static` Local Variables](#static-local-variables)
+5. [Preprocessor](#5-preprocessor)
    - [`#include`](#include)
    - [`#define`](#define)
    - [Conditional Compilation](#conditional-compilation)
    - [Include Guards](#include-guards)
      - [`#pragma once`](#pragma-once)
-5. [Pointers and References](#5-pointers-and-references)
+6. [Pointers and References](#6-pointers-and-references)
    - [Pointers](#pointers)
    - [References](#references)
    - [Passing Arguments by Reference](#passing-arguments-by-reference)
    - [Function Pointers](#function-pointers)
-6. [Classes and Objects](#6-classes-and-objects)
+7. [Classes and Objects](#7-classes-and-objects)
    - [Basic Example](#basic-example)
    - [Access Specifiers](#access-specifiers)
    - [Copy Constructor](#copy-constructor)
    - [Static Members](#static-members)
-7. [Inheritance and Polymorphism](#7-inheritance-and-polymorphism)
+8. [Inheritance and Polymorphism](#8-inheritance-and-polymorphism)
    - [Inheritance](#inheritance)
    - [Virtual Functions](#virtual-functions)
    - [Abstract Base Classes](#abstract-base-classes)
-8. [Operator Overloading](#8-operator-overloading)
+9. [Operator Overloading](#9-operator-overloading)
    - [Overloading an Operator](#overloading-an-operator)
    - [Prefix vs. Postfix Increment](#prefix-vs-postfix-increment)
-9. [Exception Handling](#9-exception-handling)
-10. [Memory Management](#10-memory-management)
+10. [Exception Handling](#10-exception-handling)
+11. [Memory Management](#11-memory-management)
     - [`new` and `delete`](#new-and-delete)
     - [`unique_ptr`](#unique_ptr)
     - [`shared_ptr`](#shared_ptr)
-11. [RAII](#11-raii)
-12. [Standard Template Library](#12-standard-template-library)
+12. [RAII](#12-raii)
+13. [Standard Template Library](#13-standard-template-library)
     - [Arrays](#arrays)
     - [Vector](#vector)
     - [Map](#map)
@@ -56,33 +68,33 @@
       - [Construction](#construction)
       - [Access and Info](#access-and-info)
       - [Modification](#modification)
-13. [Templates](#13-templates)
+14. [Templates](#14-templates)
     - [Example 1](#example-1)
     - [Example 2](#example-2)
     - [`class` vs. `typename`](#class-vs-typename)
-14. [Lambda Expressions](#14-lambda-expressions)
+15. [Lambda Expressions](#15-lambda-expressions)
     - [Syntax](#syntax)
     - [Captures](#captures)
     - [`mutable`](#mutable)
     - [Generic Lambdas](#generic-lambdas)
     - [With Algorithms](#with-algorithms)
     - [`std::function`](#stdfunction)
-15. [Move Semantics](#15-move-semantics)
+16. [Move Semantics](#16-move-semantics)
     - [Rvalue References](#rvalue-references)
     - [Rule of Five](#rule-of-five)
-16. [Concepts](#16-concepts)
+17. [Concepts](#17-concepts)
     - [Constraining a Template](#constraining-a-template)
     - [Writing a Concept](#writing-a-concept)
     - [Requires Expressions](#requires-expressions)
     - [Common Standard Concepts](#common-standard-concepts)
-17. [Compile-Time Computation](#17-compile-time-computation)
+18. [Compile-Time Computation](#18-compile-time-computation)
     - [`constexpr`](#constexpr)
     - [`consteval` and `constinit`](#consteval-and-constinit)
     - [`if constexpr`](#if-constexpr)
     - [`static_assert`](#static_assert)
     - [Type Traits](#type-traits)
     - [Template Metaprogramming](#template-metaprogramming)
-18. [Concurrency](#18-concurrency)
+19. [Concurrency](#19-concurrency)
     - [Threads](#threads)
       - [Passing Arguments](#passing-arguments)
       - [`std::jthread` (C++20)](#stdjthread-c20)
@@ -306,7 +318,135 @@ Works on integer and enum types only, not on strings.
 
 ---
 
-## 4. Preprocessor
+## 4. Functions
+
+Declarations, overloading, default arguments, `inline`, return types and `static` local variables. See also [Function Pointers](#function-pointers) and [Lambda Expressions](#15-lambda-expressions).
+
+### Declaration and Definition
+
+```cpp
+int add(int a, int b);        // declaration (prototype): usually in a header
+
+int add(int a, int b) {       // definition: usually in a .cpp file
+    return a + b;
+}
+
+void log(const std::string& msg);   // void: returns nothing
+```
+
+A function must be declared before it's called. Parameter names are optional in a declaration.
+
+### Choosing a Parameter Type
+
+| Parameter | Use when |
+|-----------|----------|
+| `T` | `T` is cheap to copy (`int`, `double`, pointers), or the function needs its own copy anyway |
+| `const T&` | `T` is large and the function only reads it |
+| `T&` | The function changes the caller's object |
+| `T&&` | The function takes over a temporary's resources (see [Move Semantics](#16-move-semantics)) |
+| `T*` | The argument is optional and may be `nullptr` |
+
+Examples are in [Passing Arguments by Reference](#passing-arguments-by-reference).
+
+### Function Overloading
+
+```cpp
+int    area(int side);              // same name, different parameter lists
+double area(double w, double h);
+double area(const Circle& c);
+
+area(5);         // calls area(int)
+area(2.0, 3.0);  // calls area(double, double)
+
+int    f(int x);
+double f(int x); // ERROR: can't overload on the return type alone
+```
+
+The compiler picks the best match for the arguments. If two overloads match equally well, the call is ambiguous and won't compile: with only `g(int)` and `g(double)`, the call `g(5L)` is an error.
+
+### Default Arguments
+
+```cpp
+void connect(const std::string& host, int port = 80, bool secure = false);
+
+connect("example.com");              // port 80, not secure
+connect("example.com", 443);         // not secure
+connect("example.com", 443, true);
+```
+
+- Defaults fill in from the right: once a parameter has a default, every parameter after it needs one too.
+- You can't skip an argument in the middle: to pass `secure`, you must also pass `port`.
+- Put the defaults in the declaration (the header) only, not again in the definition.
+
+### `inline`
+
+```cpp
+// In a header, included by several .cpp files:
+inline int clamp_to_byte(int x) { return x < 0 ? 0 : (x > 255 ? 255 : x); }
+
+inline int instance_count = 0;   // C++17: an inline variable; all files share one instance
+```
+
+- Today `inline` means "this may be defined in more than one file". Without it, a function defined in a header causes a "multiple definition" link error once two `.cpp` files include it.
+- It no longer controls whether the compiler inlines the call: the compiler decides that by itself.
+- Functions defined inside a class body, `constexpr` functions and templates are `inline` automatically.
+
+### Return Types
+
+Note: the trailing return type is merely an alternative way to specify return type, more like how Python does it.
+```cpp
+int  add(int a, int b)        { return a + b; }   // traditional
+auto add(int a, int b) -> int { return a + b; }   // trailing return type
+```
+
+Examples:
+```cpp
+auto square(int x) { return x * x; }              // C++14: the return type is deduced (int)
+auto add(int a, int b) -> int { return a + b; }   // trailing return type
+
+template <typename A, typename B>
+auto mul(A a, B b) -> decltype(a * b) {            // a trailing return type can use the parameters
+    return a * b;
+}
+
+[[nodiscard]] int parse(const std::string& s);   // warns if the caller ignores the result
+[[noreturn]] void fatal(const std::string& msg);  // never returns: always throws or exits
+```
+
+### Returning Multiple Values
+
+```cpp
+#include <tuple>
+
+std::pair<int, int> divide(int a, int b) { return {a / b, a % b}; }
+
+auto [quotient, remainder] = divide(17, 5);   // structured bindings (C++17): 3 and 2
+
+std::tuple<std::string, int, bool> lookup();
+auto [name, age, found] = lookup();
+
+struct MinMax { int min, max; };               // a struct gives the values names
+MinMax min_max(const std::vector<int>& v);
+auto [lo, hi] = min_max({4, 1, 7});           // structured bindings work on structs too
+```
+
+### `static` Local Variables
+
+```cpp
+int next_id() {
+    static int id = 0;   // initialized once, on the first call, then keeps its value
+    return ++id;
+}
+
+next_id();   // 1
+next_id();   // 2
+```
+
+The first-call initialization is thread-safe (since C++11).
+
+---
+
+## 5. Preprocessor
 
 Directives that change the source text before it's compiled.
 
@@ -376,7 +516,7 @@ Put it on the first line of a header. The compiler then skips the file if it has
 
 ---
 
-## 5. Pointers and References
+## 6. Pointers and References
 
 Raw pointers, references (`&`), pointer arithmetic and `nullptr`.
 
@@ -445,7 +585,7 @@ int main ()
 
 ---
 
-## 6. Classes and Objects
+## 7. Classes and Objects
 
 Encapsulation with `public`, `private` and `protected`, plus constructors and destructors.
 
@@ -551,7 +691,7 @@ int main () {
 
 ---
 
-## 7. Inheritance and Polymorphism
+## 8. Inheritance and Polymorphism
 
 Single and multiple inheritance, `virtual` functions, abstract classes, and `override` and `final`.
 
@@ -591,7 +731,7 @@ p->area();         // calls Circle::area()
 
 ---
 
-## 8. Operator Overloading
+## 9. Operator Overloading
 
 Custom behavior for operators such as `+`, `==`, `<<` and `[]`, including the spaceship operator `<=>` (C++20).
 
@@ -624,7 +764,7 @@ x = i++; // x gets pre-increment value of i (i's old value)
 
 ---
 
-## 9. Exception Handling
+## 10. Exception Handling
 
 `try`, `catch` and `throw`, the standard exception hierarchy, and `noexcept`.
 
@@ -649,7 +789,7 @@ int main() {
 
 ---
 
-## 10. Memory Management
+## 11. Memory Management
 
 Manual allocation with `new` and `delete`, plus the smart pointers `std::unique_ptr`, `std::shared_ptr` and `std::weak_ptr`.
 
@@ -702,7 +842,7 @@ std::shared_ptr<Widget> c(raw);  // creates control block
 
 ---
 
-## 11. RAII
+## 12. RAII
 
 Resource Acquisition Is Initialization: resources are tied to object lifetime, so they are released automatically when the object goes out of scope.
 
@@ -713,7 +853,7 @@ std::ifstream f("data.txt");
 
 ---
 
-## 12. Standard Template Library
+## 13. Standard Template Library
 
 Containers (`vector`, `map`, `unordered_map`), iterators and algorithms (`sort`, `find`, `transform`).
 
@@ -823,7 +963,7 @@ s.clear();                  // empty
 
 ---
 
-## 13. Templates
+## 14. Templates
 
 Generic programming with function and class templates, variadic templates and template specialization.
 
@@ -862,7 +1002,7 @@ T& Box<T>::get() {   // definition—must also be in the header
 
 ---
 
-## 14. Lambda Expressions
+## 15. Lambda Expressions
 
 Anonymous functions with capture lists (`[=]`, `[&]`), usable as callbacks and with algorithms.
 
@@ -958,7 +1098,7 @@ callbacks.push_back([] { std::cout << "first\n"; });
 
 ---
 
-## 15. Move Semantics
+## 16. Move Semantics
 
 Rvalue references (`&&`), `std::move`, perfect forwarding, and move constructors and move assignment.
 
@@ -998,7 +1138,7 @@ private:
 
 ---
 
-## 16. Concepts
+## 17. Concepts
 
 Named constraints on template parameters (C++20), which give clearer compile errors.
 
@@ -1085,7 +1225,7 @@ std::size_t length(const T& x) {
 
 ---
 
-## 17. Compile-Time Computation
+## 18. Compile-Time Computation
 
 `constexpr`, `consteval`, `static_assert` and template metaprogramming.
 
@@ -1197,7 +1337,7 @@ static_assert(factorial(5) == 120);
 
 ---
 
-## 18. Concurrency
+## 19. Concurrency
 
 `std::thread`, `std::mutex`, `std::atomic`, `std::async` and `std::future`, plus coroutines (C++20).
 
