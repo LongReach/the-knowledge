@@ -1098,6 +1098,8 @@ std::erase_if(v, [](int x) { return x % 2 == 0; });   // C++20: removes the even
 
 ### `std::function`
 
+TODO: this section isn't all that clear to me. Not sure what std::function is for.
+
 ```cpp
 #include <functional>
 
@@ -1164,6 +1166,7 @@ Three ways to write the same constraint:
 ```cpp
 #include <concepts>
 
+// TODO: don't understand what the requires part below is doing
 template <typename T>
     requires std::integral<T>                // 1. a requires clause
 T twice(T x) { return x * 2; }
@@ -1178,6 +1181,8 @@ twice(4.5);    // ERROR: and the message says double doesn't satisfy std::integr
 ```
 
 ### Writing a Concept
+
+TODO: What is a concept?
 
 ```cpp
 template <typename T>
@@ -1195,6 +1200,8 @@ double total_area(const HasArea auto& a, const HasArea auto& b) {
 ```
 
 ### Requires Expressions
+
+TODO: need explanation of what a requirement is for.
 
 The four kinds of requirement that can go inside `requires { }`:
 
@@ -1243,6 +1250,8 @@ std::size_t length(const T& x) {
 ## 18. Compile-Time Computation
 
 `constexpr`, `consteval`, `static_assert` and template metaprogramming.
+
+TODO: don't really understand the point of these things
 
 ### `constexpr`
 
@@ -1294,6 +1303,8 @@ The branches that aren't taken are never compiled for that `T`, so `std::to_stri
 
 ### `static_assert`
 
+TODO: what is point of static_assert?
+
 ```cpp
 static_assert(sizeof(int) == 4, "this code assumes a 32-bit int");
 static_assert(sizeof(void*) == 8);   // C++17: the message is optional
@@ -1324,7 +1335,7 @@ using D = std::conditional_t<true, int, double>;  // int
 
 ### Template Metaprogramming
 
-The classic approach is recursive templates, with a specialization to stop the recursion:
+The classic approach (the old way) is recursive templates, with a specialization to stop the recursion:
 
 ```cpp
 template <unsigned N>

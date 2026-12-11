@@ -77,5 +77,4 @@ Hyperparameters — settings you choose before training (learning rate, number o
 Gradient — the direction and magnitude of change in the loss with respect to a weight
 
 
-Ibuprofen, 4 per day
 
