@@ -9,4 +9,6 @@ I'm developing a reference guide / cheat sheet that will contain a condensed ver
 Stage 1
 ------
 
-Please go through README.md. When
+Please go through README.md. When you encounter a IMAGE_REQUEST tag, try to generate the requested image or find it on the internet. It should be a JPG or a PNG file. Put it into the local images/ folder. Link to it in README.md.
+
+When you encounter a CLAUDE tag, please write the requested text.
