@@ -66,16 +66,16 @@ Negative gradient of cost function: a vector containing the nudges from all exam
 
 Mathematical notation:
 
-`a[L]`: activation at layer L (each entry in vector represents output of a neuron)
-`a[L-1]`: activation at layer L-1 (also a vector, of course)
-`y`: desired output
+`a[L]`: activation at layer L (each entry in vector represents output of a neuron)   
+`a[L-1]`: activation at layer L-1 (also a vector, of course)   
+`y`: desired output   
 
 Cost function
 `C = (a[L] - y)^2`: C is a scalar
 
-`a[L] = sigmoid(z[L])`
-`z[L] = W[L] * a[L-1] + b[L]`
-`a[L] = sigmoid(W[L] * a[L-1] + b[L])`
+`a[L] = sigmoid(z[L])`   
+`z[L] = W[L] * a[L-1] + b[L]`   
+`a[L] = sigmoid(W[L] * a[L-1] + b[L])`   
 
 `w[L]`: matrix of weights for neurons in layer L
 
@@ -93,9 +93,9 @@ Nudging `W[L]` causes nudge to `z[L]`, which causes nudge to `a[L]`, which nudge
 | `da[L]/dz[L]` | `= derivative of sigmoid(z[L])` | |    
 | `dz[L]/dw[L]` | `= a[L-1]`                      | `z[L] = w[L] * a[L-1] + b[L]` |   
 
-**Applying the chain rule (calculus)**
+**Explanation**
 
-Here it is from the beginning.
+This involves use of the chain rule from calculus.
 
 *What a derivative means.* `dy/dx` answers one question: if I nudge `x` by a tiny amount, how much does `y` move, as a ratio? If `dy/dx = 3`, then nudging `x` by 0.01 moves `y` by about 0.03. A negative derivative means `y` moves the opposite way.
 
@@ -137,12 +137,12 @@ The result is negative, so increasing `w[L]` lowers the cost: raising it by 0.01
 
 ### Key Terminology
 
-Epoch — one complete pass through the entire training dataset
-Batch — a subset of training examples processed together before updating weights
-Overfitting — when a model memorizes training data but fails on new data
-Regularization — techniques (like dropout or weight decay) that prevent overfitting
-Hyperparameters — settings you choose before training (learning rate, number of layers, batch size), as opposed to weights, which the network learns
-Gradient — the direction and magnitude of change in the loss with respect to a weight
+**Epoch** — one complete pass through the entire training dataset   
+**Batch** — a subset of training examples processed together before updating weights   
+**Overfitting** — when a model memorizes training data but fails on new data   
+**Regularization** — techniques (like dropout or weight decay) that prevent overfitting   
+**Hyperparameters** — settings you choose before training (learning rate, number of layers, batch size), as opposed to weights, which the network learns   
+**Gradient** — the direction and magnitude of change in the loss with respect to a weight   
 
 
 
