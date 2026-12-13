@@ -33,7 +33,7 @@ For each neuron, the process is:
 
 <img src="images/ActivationReLU.png" alt="ReLU activation function" width="32%"> <img src="images/ActivationSigmoid.png" alt="Sigmoid activation function" width="32%"> <img src="images/ActivationTanh.png" alt="Tanh activation function" width="32%">
 
-Neuron representation: `output = activation_fn(w1 * ip1 + w2 * ip2 + ... + wn * ipn + bias)`
+Neuron representation: `output = activation_fn(w1 * x1 + w2 * x2 + ... + wn * xn + bias)`
 
 Matrix math for one layer: 
 
@@ -44,6 +44,8 @@ Matrix math for one layer:
 `v_input` is a vector in which each entry represents an input's value (i.e. the strength of the output of a neuron in the previous layer).
 
 `v_bias` is a vector of bias values, one entry for each neuron in the current layer.
+
+CLAUDE: please change v_output (above) to output. Then change v_input to input. Then change v_bias to bias. Finally, make a new version of images/LayerMatrix.png. The names in the image will be changed as I've described, but it will otherwise look the same.
 
 ![One layer as matrix math: the weight matrix times the input vector, plus the bias vector, then the activation function](images/LayerMatrix.png)
 
@@ -63,11 +65,13 @@ With backpropagation, we compare desired output of a layer to actual output, the
 
 #### Intuition
 
-Want to minimize cost function. To find the total cost, add up squares of differences between outputs and what was expected. 
+There is a cost function that we want to minimize as learning happens. To find the total cost, add up squares of differences between outputs and what was expected. 
 
-For each individual output neuron, want to nudge towards target value. Can only do this by adjusting the neuron's weights. 
+For each individual output neuron, we want to nudge its output towards target value. Can only do this by adjusting the neuron's weights (on inputs). 
 
-Negative gradient of cost function: a vector containing the nudges from all examples added together. Can also use a minibatch, a randomly chosen subset of examples.
+Over training, we want to generate a begative gradient of cost function: a vector containing the nudges from all examples added together. Can also use a minibatch, a randomly chosen subset of examples.
+
+#### Mathematics
 
 Question: how sensitive is Cost function `C` to changes in `w[L]`? What is `dC/dW[L]`? Think of it as "sensitivity of cost function with respect to W".
 
@@ -81,6 +85,7 @@ Mathematical notation:
 Cost function
 `C = (a[L] - y)^2`: C is a vector
 
+Activation
 `a[L] = sigmoid(z[L])`   
 `z[L] = W[L] * a[L-1] + b[L]`   
 `a[L] = sigmoid(W[L] * a[L-1] + b[L])`   
@@ -98,7 +103,7 @@ IMAGE_REQUEST: make an image of the formula directly above
 | Part | Equal To                        | Reference                     |
 |------|---------------------------------|-------------------------------|
 | `dC/da[L]` | `= 2 * (a[L] - y)`              | `C = (a[L] - y)^2`            | 
-| `da[L]/dz[L]` | `= sigmoid(z[L]) * (1 - sigmoid(z[L]))` | `sigmoid(z[L])`                 |    
+| `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `sigmoid(z[L])`                 |    
 | `dz[L]/dw[L]` | `= a[L-1]`                      | `z[L] = w[L] * a[L-1] + b[L]` |   
 
 Note: derivative of `sigmoid(z[L])` is `sigmoid(z[L]) * (1 - sigmoid(z[L]))`, which can be rewritten to `a[L] * (1 - a[L])`
@@ -107,7 +112,7 @@ Note: derivative of `sigmoid(z[L])` is `sigmoid(z[L]) * (1 - sigmoid(z[L]))`, wh
 dC/dW[L] = 2 * (a[L] - y) * a[L] * (1 - a[L]) * a[L-1] 
 ```
 
-CLAUDE: is the above actually right?
+CLAUDE: is the above actually right? Also, I'm a little confused about what form the results will take. I think that `dC/dW[L]` should be a matrix, but might need a diagram to illustrate how rows and columns are populated.
 
 *Deeper Explanation*:
 
@@ -115,15 +120,17 @@ See [this document](./docs/ChainRule.md)
 
 #### Dealing With the Bias
 
-*The bias* works the same way. Since `z[L] = w[L] * a[L-1] + b[L]`, nudging `b[L]` moves `z[L]` by the same amount, so `dz[L]/db[L] = 1` and `dC0/db[L] = da[L]/dz[L] * dC0/da[L]`.
+*The bias* works the same way. Since `z[L] = w[L] * a[L-1] + b[L]`, nudging `b[L]` moves `z[L]` by the same amount, so `dz[L]/db[L] = 1` and `dC/db[L] = da[L]/dz[L] * dC/da[L]`.
+
+CLAUDE: please make a table like the one above (with the headings "Part", "Equal To", and "Reference")
 
 #### Backpropagation
 
-Intuition: blame flows backwards. The inputs to a neuron with the highest weights have the most impacts. Adjustment.
+Intuition: in training, we can only adjust weights and biases, nothing else. For each neuron whose activation value (output) we want to shift, we should adjust its weights in proportion to activation values of neurons in previous layer, i.e. the input values. 
 
-*Going further back is the "back" in backpropagation.* To adjust an earlier layer's weights, you need to know how the cost depends on `a[L-1]`. It's the same chain, ending at a different link: `dC0/da[L-1] = dz[L]/da[L-1] * da[L]/dz[L] * dC0/da[L]`, where `dz[L]/da[L-1] = w[L]`. Then `a[L-1]` depends on `w[L-1]` in the same way that `a[L]` depends on `w[L]`, so you keep extending the chain one layer at a time. Each layer reuses the product already worked out for the layer after it, which is why the error is computed from the output backward.
+*Going further back is the "back" in backpropagation.* To adjust an earlier layer's weights, you need to know how the cost depends on `a[L-1]`. It's the same chain, ending at a different link: `dC/da[L-1] = dz[L]/da[L-1] * da[L]/dz[L] * dC/da[L]`, where `dz[L]/da[L-1] = w[L]`. Then `a[L-1]` depends on `w[L-1]` in the same way that `a[L]` depends on `w[L]`, so you keep extending the chain one layer at a time. Each layer reuses the product already worked out for the layer after it, which is why the error is computed from the output backward.
 
-*Adding up the examples.* `dC0/dw[L]` is for one training example. The real gradient entry for `w[L]` is the average of that value over all the examples (or over a minibatch). Doing this for every weight and bias gives the gradient vector, and the negative gradient is the set of nudges described above.
+*Adding up the examples.* `dC/dw[L]` is for one training example. The real gradient entry for `w[L]` is the average of that value over all the examples (or over a minibatch). Doing this for every weight and bias gives the gradient vector, and the negative gradient is the set of nudges described above.
 
 ### Key Terminology
 
