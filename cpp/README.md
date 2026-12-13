@@ -1098,17 +1098,44 @@ std::erase_if(v, [](int x) { return x % 2 == 0; });   // C++20: removes the even
 
 ### `std::function`
 
-TODO: this section isn't all that clear to me. Not sure what std::function is for.
+`std::function` is a variable that can hold "something you can call". The template argument is the call signature: `std::function<int(int, int)>` holds anything that takes two `int`s and returns an `int`.
+
+The problem it solves: every lambda has its own unique, unnamed type, and a functor class is a type of its own too. So there's no ordinary type you can write for a member variable, a container element or a non-template parameter that means "a lambda". A plain function pointer has a name you can write, but it can't hold a lambda that captures anything. `std::function` is one type that can hold any of them: a function pointer, a lambda with or without captures, or a functor object.
 
 ```cpp
 #include <functional>
 
 std::function<int(int, int)> op = [](int a, int b) { return a * b; };
 op(3, 4);                    // 12
-op = std::plus<int>{};      // holds any callable with a matching signature
+op = std::plus<int>{};       // now holds a different callable of a different type
+op(3, 4);                    // 7
 
 std::vector<std::function<void()>> callbacks;   // different lambdas in one container
 callbacks.push_back([] { std::cout << "first\n"; });
+int n = 5;
+callbacks.push_back([n] { std::cout << n << '\n'; });   // captures, so a function pointer couldn't hold it
+for (auto& f : callbacks) f();
+
+std::function<void()> empty;
+if (!empty) { /* nothing stored yet */ }      // calling an empty one throws std::bad_function_call
+```
+
+Its main use is storing a callback to call later, as in an event handler:
+
+```cpp
+class Button {
+public:
+    void on_click(std::function<void()> handler) { m_handler = std::move(handler); }
+    void click() { if (m_handler) m_handler(); }
+
+private:
+    std::function<void()> m_handler;   // a member can't be "some lambda type", but it can be this
+};
+
+Button b;
+int clicks = 0;
+b.on_click([&clicks] { ++clicks; });
+b.click();                   // clicks is now 1
 ```
 
 `std::function` has a cost: a call through it can't be inlined, and it may allocate memory. To just accept a callable as a parameter, a template or an `auto` parameter is cheaper. Use `std::function` when you need to store one.
@@ -1161,12 +1188,15 @@ Named constraints on template parameters (C++20), which give clearer compile err
 
 ### Constraining a Template
 
+A constraint is a compile-time condition that a template argument must meet. A *requires clause* (`requires` followed by a condition, placed after the template parameter list) attaches one to a template. `std::integral<T>` is a `bool` that's `true` when `T` is an integer type, so the first `twice` below reads as "this template exists only for types `T` where `std::integral<T>` is true".
+
+When the condition is false, the compiler drops the template from consideration, as if it hadn't been declared. That's what `std::enable_if` used to do, but here the condition is readable and the error message names the condition that failed, instead of pages of failed substitutions from deep inside the template.
+
 Three ways to write the same constraint:
 
 ```cpp
 #include <concepts>
 
-// TODO: don't understand what the requires part below is doing
 template <typename T>
     requires std::integral<T>                // 1. a requires clause
 T twice(T x) { return x * 2; }
@@ -1182,7 +1212,9 @@ twice(4.5);    // ERROR: and the message says double doesn't satisfy std::integr
 
 ### Writing a Concept
 
-TODO: What is a concept?
+A concept is a named, reusable compile-time test on a type. It's declared like a variable template whose value is a `bool` condition: `template <typename T> concept Name = condition;`. Then `Name<SomeType>` is `true` or `false` at compile time, and the name can go anywhere a constraint can (a requires clause, in place of `typename`, or before `auto`).
+
+Think of it as an interface checked at compile time. `HasArea` below accepts any type that has `area()` and `name()` member functions, with no base class and no `virtual` needed, but unlike plain templates the requirement is written down and checked at the call site.
 
 ```cpp
 template <typename T>
@@ -1201,7 +1233,11 @@ double total_area(const HasArea auto& a, const HasArea auto& b) {
 
 ### Requires Expressions
 
-TODO: need explanation of what a requirement is for.
+Most concepts are about what you can *do* with a type ("it has a `size()`", "it can be added") rather than what it *is*. A *requires expression* checks that: `requires (parameters) { requirements; }` is a `bool` that's `true` when every requirement inside it is valid for the type.
+
+Each requirement is a statement about the type. It's only checked to see whether it would compile; it is never run. The parameters (`c` below) are imaginary objects, there just so you have something to write expressions with. So `c.begin();` means "calling `begin()` on a `T` must compile".
+
+`requires` has two jobs, which is confusing. A requires *clause* (previous section) attaches a condition to a template. A requires *expression* (this section) is a condition. They can appear together, as `template <typename T> requires requires (T x) { x + x; }`, but it's cleaner to put the expression in a named concept.
 
 The four kinds of requirement that can go inside `requires { }`:
 
@@ -1251,7 +1287,25 @@ std::size_t length(const T& x) {
 
 `constexpr`, `consteval`, `static_assert` and template metaprogramming.
 
-TODO: don't really understand the point of these things
+The idea is to have the compiler do work once, at build time, instead of the program doing it on every run. That gives you:
+
+- **No run-time cost.** The result is baked into the executable as a constant, as if you'd typed it in yourself.
+- **Values where the language demands a constant.** Array sizes, template arguments, `case` labels and `std::array` sizes all need compile-time values. A `constexpr` function can compute them, where before you'd have needed a macro or a hand-written number.
+- **Errors at build time.** A mistake found during compile-time evaluation stops the build, so it can't reach users. Undefined behavior, such as overflow or reading past the end of an array, is a compile error inside a constant evaluation.
+- **No magic numbers.** Instead of pasting in a table of values made by a separate script, you write the code that makes the table and the compiler runs it.
+
+```cpp
+#include <array>
+
+constexpr std::array<int, 10> make_squares() {
+    std::array<int, 10> t{};
+    for (int i = 0; i < 10; ++i) t[i] = i * i;
+    return t;
+}
+
+constexpr auto squares = make_squares();   // built by the compiler; no loop runs at start-up
+static_assert(squares[9] == 81);           // checked while compiling
+```
 
 ### `constexpr`
 
@@ -1303,11 +1357,20 @@ The branches that aren't taken are never compiled for that `T`, so `std::to_stri
 
 ### `static_assert`
 
-TODO: what is point of static_assert?
+`static_assert` is an `assert` that's checked by the compiler instead of at run time. If the condition is false, the build fails with your message. It costs nothing at run time, since it generates no code.
+
+Use it to write down an assumption the code depends on, so the build breaks, with a clear message, the moment the assumption stops being true: on a new platform, after someone changes a struct, or when a template is used with a type it wasn't written for. A run-time `assert` only catches the problem if that line happens to run during testing, and only in debug builds.
 
 ```cpp
 static_assert(sizeof(int) == 4, "this code assumes a 32-bit int");
 static_assert(sizeof(void*) == 8);   // C++17: the message is optional
+
+struct FileHeader {                  // must match a binary file format exactly
+    std::uint32_t magic;
+    std::uint16_t version;
+    std::uint16_t flags;
+};
+static_assert(sizeof(FileHeader) == 8, "FileHeader has padding or a wrong field size");
 
 template <typename T>
 class Packet {

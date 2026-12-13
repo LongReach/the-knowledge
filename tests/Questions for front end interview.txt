@@ -1,15 +1,16 @@
 Questions for front end interview
-
+----------------------------------------
+Company: don't remember
 					
 1.	Please describe briefly what kind of basic functionality a generic front end engine 
 should have.
+
 You can pick a particular game if you want or just think about an "average game",  if that helps answering the question.					
 If you were buying a front end engine, what areas / groups of conceptual design abstractions would you expect to see?					
 																	
 2.	Your are working on a game that has to be localized for different markets (say, published in the United States, Europe, and Japan)				
 
 Please mention three things (of your choosing) that are potential issues/problems regarding this, explain why and give possible solutions.  You do not have to be specific as to the point of writing code, just describe the overall solution or things to do.  A solution may also include a description of a process or workflow, and not be code related.
-
 
 3.	Pick your favorite video game or website, that you consider has a good user interface and then:
 Please describe what top three things you find about it, that in your opinion make it qualify as a good user interface, and why.  Now please pick two things that you think could be improved or that you dislike, and why?
@@ -25,17 +26,14 @@ d) feel free to provide your own option here.
 		
 Please explain why would you go with the particular approach you would think you would take.  Please explain for each of those that are different from your approach, why you would not go in that direction.
 
-
 5.	(Next question only if C++ background *and* console experience)	
 
 You are about to start a whole new project, no legacy code.  And the team has decided to use C++.  Mention what in your opinion are two key things to watch for, when using C++ for console game development. Why?
-
 
 6.	(Next question only if PC games dvelopment-ONLY experience)
 
 Assume you work for a company called Plan B Entertainment, and Plan B has decided to move away from PC game development and bought everyone a playstation 2 full Devkit.
 Mention two key things that are different from PC game development vs Console game development.  Why?
-
 
 7.	Programming skills question.
 
@@ -53,7 +51,6 @@ void destroyQ(Q q); Destroy an earlier created byte queue.
 void enQ(Q q, unsigned char b); Adds a new byte to a queue.
 
 unsigned char deQ(Q q); Pops the next byte off the FIFO queue.
-
 
 So, the output from the following set of calls:
 
@@ -100,7 +97,6 @@ void onOutOfMemory();
 If the caller makes an illegal request, like attempting to deQ a byte
 from an empty queue, your code should call a provided failure function,
 which will not return:
-
 
 void onIllegalOperation();
 

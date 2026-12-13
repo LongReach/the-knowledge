@@ -1,0 +1,12 @@
+Instructions for Claude
+--------------------------------------------
+
+Overall Goals
+------
+
+I'm developing a reference guide / cheat sheet that will contain a condensed version of my machine-learning knowledge. It is found in README.md.
+
+Stage 1
+------
+
+Please go through README.md. When

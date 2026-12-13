@@ -1,6 +1,10 @@
 // Ryan McMahon: mcmahonryan@hotmail.com
 // Candidate for Boston team
 
+// Author's Note (2026): this seems to be my half-assed attempt at solving this problem live.
+// I don't think I passed the live coding test (don't remember), but I did in fact solve the problem
+// on my own at some later point: https://github.com/LongReach/word-ladder.
+
 /*
 Word ladder game. Find an algorithm to solve the word game where you have to go from one word to the other
 by changing only one letter at a time and using only words from the dictionary. For instance

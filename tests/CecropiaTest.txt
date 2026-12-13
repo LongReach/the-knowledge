@@ -1,3 +1,6 @@
+Coding test for a game studio I worked at as a short-term contractor
+-----------------------------------------------
+
 Problem 1:
 Given the following bitmap declaration:
 

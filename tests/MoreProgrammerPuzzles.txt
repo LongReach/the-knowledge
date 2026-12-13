@@ -1,3 +1,0 @@
-1. Imagine a two-dimension grid. Each tile of the grid contains a tower that rises to a certain height. Each tower's footprint is the same as the tile, the top is flat, and the walls are vertical. Calculate how much water the whole grid can hold. Assume that corner junctions between towers are watertight, and that water will flow off any tower at the edge of the grid.
-
-2. In a certain country, people prefer to have a single son. When couples have a child that's a boy, they will stop having kids. When they have a child that's a girl, they will try again. After one generation, what is the ratio of girls to boys? Bonus: what about multiple generations?
