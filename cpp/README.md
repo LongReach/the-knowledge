@@ -1,7 +1,9 @@
 # CPP Cheat Sheet
 
 ![](../images/Dune1984Humor.jpg)    
-`Some features are more intuitive than others`
+`Some features are more intuitive than others. (Sting is templates).`
+
+_To potential employers: you can assume that everything mentioned in this document is something that I understand._
 
 ## Table of Contents
 

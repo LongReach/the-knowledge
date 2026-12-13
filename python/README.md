@@ -1,5 +1,9 @@
 # Python Cheat Sheet
 
+![](../images/PythonHumor.png)
+
+_To potential employers: you can assume that everything mentioned in this document is something that I understand._
+
 ## Table of Contents
 
 - [a. Basic Features](#a-basic-features)
