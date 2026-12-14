@@ -1,6 +1,7 @@
 # AI Cheat Sheet
 
-![](./images/JurassicParkHumor.JPG)
+![](./images/JurassicParkHumor.JPG)    
+`Also: "eaten by dinosaurs"`
 
 # Fundamentals
 
@@ -37,15 +38,13 @@ Neuron representation: `output = activation_fn(w1 * x1 + w2 * x2 + ... + wn * xn
 
 Matrix math for one layer: 
 
-`v_output = activation(W * v_input + v_bias)`
+`output = activation(W * input + bias)`
 
 `W` is a matrix in which each row represents the weights applied to inputs coming into a particular neuron in the current layer.
 
-`v_input` is a vector in which each entry represents an input's value (i.e. the strength of the output of a neuron in the previous layer).
+`input` is a vector in which each entry represents an input's value (i.e. the strength of the output of a neuron in the previous layer).
 
-`v_bias` is a vector of bias values, one entry for each neuron in the current layer.
-
-CLAUDE: please change v_output (above) to output. Then change v_input to input. Then change v_bias to bias. Finally, make a new version of images/LayerMatrix.png. The names in the image will be changed as I've described, but it will otherwise look the same.
+`bias` is a vector of bias values, one entry for each neuron in the current layer.
 
 ![One layer as matrix math: the weight matrix times the input vector, plus the bias vector, then the activation function](images/LayerMatrix.png)
 
@@ -59,7 +58,7 @@ Training a neural network involves three key concepts:
 
 **Intuiting gradient descent**: Imagine a small submarine trying to find the deepest point in a body of water. The submarine has limited visibility distance. It descends to the lake/sea floor, then observes the slope of the floor at that point. From there, it attempts to follow the slope deeper. However, it could run into local minima, the deepest point in one part of the body of water, but not the deepest point overall.
 
-IMAGE_REQUEST: show a bowl-shaped curve, a plot of some function in the form y = f(x). The lowest spot on the bowl will be in the center. On one side of the bowl, draw a line segment indicating the slope at that point.
+![A bowl-shaped cost curve with its minimum in the center, and a line showing the slope at a point on the left side](images/GradientDescentBowl.png)
 
 With backpropagation, we compare desired output of a layer to actual output, then apply an adjustment to that layer's weights. Adjustment is propagated backwards from higher layers to lower.
 
@@ -96,7 +95,7 @@ Nudging `W[L]` causes nudge to `z[L]`, which causes nudge to `a[L]`, which nudge
 
 `dC/dW[L] = dz[L]/dW[L] * da[L]/dz[L] * dC/da[L]` (use of the chain rule)      
 
-IMAGE_REQUEST: make an image of the formula directly above
+![dC/dW[L] = dz[L]/dW[L] times da[L]/dz[L] times dC/da[L], with the parts that cancel shown in matching colors](images/ChainRuleFormula.png)
 
 *Explanation: `C` relies on `a[L]`, which relies on `z[L]`, which relies on `W[L]`. First we get `dC/da[L]`, then we multiply by `da[L]/dz[L]` to cancel out `da[L]` part, then we multiply by `dz[L]/dw[L]` to cancel `dz[L]` part.*
 
@@ -112,7 +111,26 @@ Note: derivative of `sigmoid(z[L])` is `sigmoid(z[L]) * (1 - sigmoid(z[L]))`, wh
 dC/dW[L] = 2 * (a[L] - y) * a[L] * (1 - a[L]) * a[L-1] 
 ```
 
-CLAUDE: is the above actually right? Also, I'm a little confused about what form the results will take. I think that `dC/dW[L]` should be a matrix, but might need a diagram to illustrate how rows and columns are populated.
+*Is this right?* Yes, when each layer has just one neuron, so every symbol is a single number. With whole layers, the symbols are vectors and matrices, and two things change.
+
+First, the cost is a single number, not a vector (the note under "Cost function" above says vector). It's the squared differences added up over all the output neurons: `C = sum((a[L] - y)^2)`. Each output neuron `j` contributes its own term, `(a[L][j] - y[j])^2`.
+
+Second, the parts combine in two different ways:
+
+```
+delta    = 2 * (a[L] - y) * a[L] * (1 - a[L])   // element by element: a vector, one entry per neuron in layer L
+dC/dW[L] = delta * a[L-1]^T                      // outer product: a matrix, the same shape as W[L]
+```
+
+So `dC/dW[L]` is a matrix, and it has to be: it holds one nudge for every weight. The entry in row `j`, column `k` says how sensitive the cost is to the weight going from neuron `k` in layer L-1 into neuron `j` in layer L:
+
+`dC/dW[L][j][k] = delta[j] * a[L-1][k]`
+
+That's your formula with subscripts added. Along a row, `delta[j]` stays the same: it's about neuron `j`, combining how wrong its output is with how responsive its sigmoid is. Down a column, `a[L-1][k]` stays the same: it's how active input neuron `k` was. Multiplying a column vector by a row vector (an outer product) fills in exactly this grid:
+
+![The weight gradient is the outer product of delta (one entry per neuron in layer L) and the transposed activations of layer L-1, giving a matrix the same shape as W](images/WeightGradient.png)
+
+`delta` is worth giving a name because it gets reused. It's `dC/dz[L]`, and both the bias gradient (below) and the step back to layer L-1 start from it.
 
 *Deeper Explanation*:
 
@@ -122,7 +140,17 @@ See [this document](./docs/ChainRule.md)
 
 *The bias* works the same way. Since `z[L] = w[L] * a[L-1] + b[L]`, nudging `b[L]` moves `z[L]` by the same amount, so `dz[L]/db[L] = 1` and `dC/db[L] = da[L]/dz[L] * dC/da[L]`.
 
-CLAUDE: please make a table like the one above (with the headings "Part", "Equal To", and "Reference")
+| Part | Equal To | Reference |
+|------|----------|-----------|
+| `dC/da[L]` | `= 2 * (a[L] - y)` | `C = (a[L] - y)^2` |
+| `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `a[L] = sigmoid(z[L])` |
+| `dz[L]/db[L]` | `= 1` | `z[L] = w[L] * a[L-1] + b[L]` |
+
+```
+dC/db[L] = 2 * (a[L] - y) * a[L] * (1 - a[L])
+```
+
+That's exactly `delta` from above, so the bias gradient is a vector with one entry per neuron in layer L, the same shape as `b[L]`.
 
 #### Backpropagation
 
