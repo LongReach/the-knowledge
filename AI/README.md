@@ -3,9 +3,17 @@
 ![](./images/JurassicParkHumor.JPG)    
 `Also: "eaten by dinosaurs"`
 
+# AI Usage in Creating This Cheat Sheet
+
+It's been a minute since I last took a college-level math course, so I've been relying on Claude to explain various things to me. A [sample exchange](./docs/ClaudeSample.md)
+
+Once I digest one of Claude's explanations, I rewrite it my own words, usually in a more compact form.
+
+I've also used Claude to generate many of the diagrams. It does this by reading my requirements, then writing Python scripts that make use of `matplotlib`. Impressive!
+
 # Fundamentals
 
-## ANN
+## ANNs
 
 An artificial neural network (ANN) is a computational model loosely inspired by how biological brains process information. It learns patterns from data by adjusting internal parameters through repeated exposure to examples.
 
@@ -64,11 +72,20 @@ With backpropagation, we compare desired output of a layer to actual output, the
 
 #### Intuition
 
-There is a cost function that we want to minimize as learning happens. To find the total cost, add up squares of differences between outputs and what was expected. 
+There is a cost function that we want to minimize as learning happens. To find the total cost, add up squares of differences between outputs and what was expected. That's the cost.
 
 For each individual output neuron, we want to nudge its output towards target value. Can only do this by adjusting the neuron's weights (on inputs). 
 
-Over training, we want to generate a begative gradient of cost function: a vector containing the nudges from all examples added together. Can also use a minibatch, a randomly chosen subset of examples.
+Over training, we want to generate a negative gradient of cost function: a vector containing the nudges from all examples added together. Can also use a minibatch, a randomly chosen subset of examples.
+
+IMAGE_REQUEST: make me an image showing a sample ANN. Please use the data that follows, for a system of three output neurons. Those neurons will be outputting a column of numbers (one for each neuron). Label the column a[L]. This column will stand next to a column of other numbers, illustrating expected output. Label that column y. Then make a third column that shows the squared difference for each output row. At the bottom of the column, place a sum of the squared differences. Label this C.
+
+```
+a[L]           = [0.8, 0.3, 0.1]
+y              = [1.0, 0.0, 0.0]
+(a[L] - y)^2   = [0.04, 0.09, 0.01]    // a vector: each output neuron's squared error
+C              = 0.04 + 0.09 + 0.01 = 0.14    // the cost: one number
+```
 
 #### Mathematics
 
@@ -79,62 +96,57 @@ Mathematical notation:
 `a[L]`: activation at layer L (each entry in vector represents output of a neuron)   
 `a[L-1]`: activation at layer L-1 (also a vector, of course)   
 `y`: desired output   
-`w[L]`: matrix of weights for neurons in layer L
+`w[L]`: matrix of weights for neurons in layer L. Each row is for a particular neuron.
 
 Cost function
-`C = (a[L] - y)^2`: C is a vector
+`C = sum((a[L] - y)^2)`: C is a scalar
 
 Activation
 `a[L] = sigmoid(z[L])`   
 `z[L] = W[L] * a[L-1] + b[L]`   
 `a[L] = sigmoid(W[L] * a[L-1] + b[L])`   
 
-**Derivatives**
+Nudging `W[L]` causes nudge to `z[L]`, which causes nudge to `a[L]`, which nudges `C`. We want to move `C` towards 0.
 
-Nudging `W[L]` causes nudge to `z[L]`, which causes nudge to `a[L]`, which nudges `C`.
+**Calculating Derivatives**
 
-`dC/dW[L] = dz[L]/dW[L] * da[L]/dz[L] * dC/da[L]` (use of the chain rule)      
+To find out by how **MUCH** to nudge `W[L]`, we need `dC/dW[L]`. To find `dC/dW[L]`, we should use the chain rule from calculus.
+
+> In brief:
+> `if f(x) = h(g(x)) then f'(x) = h'(g(x)) * g'(x)`
+
+Chain rule applied:    
+`dC/dW[L] = dz[L]/dW[L] * da[L]/dz[L] * dC/da[L]` 
 
 ![dC/dW[L] = dz[L]/dW[L] times da[L]/dz[L] times dC/da[L], with the parts that cancel shown in matching colors](images/ChainRuleFormula.png)
 
-*Explanation: `C` relies on `a[L]`, which relies on `z[L]`, which relies on `W[L]`. First we get `dC/da[L]`, then we multiply by `da[L]/dz[L]` to cancel out `da[L]` part, then we multiply by `dz[L]/dw[L]` to cancel `dz[L]` part.*
+> Deeper Explanation:
+> See [this document](./docs/ChainRule.md)
+
+Table of parts:
 
 | Part | Equal To                        | Reference                     |
 |------|---------------------------------|-------------------------------|
-| `dC/da[L]` | `= 2 * (a[L] - y)`              | `C = (a[L] - y)^2`            | 
-| `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `sigmoid(z[L])`                 |    
+| `dC/da[L]` | `= 2 * (a[L] - y)`              | `C = sum((a[L] - y)^2`)       | 
+| `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `sigmoid(z[L])`               |    
 | `dz[L]/dw[L]` | `= a[L-1]`                      | `z[L] = w[L] * a[L-1] + b[L]` |   
 
-Note: derivative of `sigmoid(z[L])` is `sigmoid(z[L]) * (1 - sigmoid(z[L]))`, which can be rewritten to `a[L] * (1 - a[L])`
+_Note 1: It's not necessarily obvious, but the derivative of `C = (a1 - y1)^2 + (a2 - y2)^2 + (a3 - y3)^2` (if 3 neurons) over `a[L]` results in a vector where derivatives are taken separately for `a1`, `a2`, and `a3`. Thus, the `sum()` disappears._
+
+_Note 2: derivative of `sigmoid(z[L])` is `sigmoid(z[L]) * (1 - sigmoid(z[L]))`, which can be rewritten to `a[L] * (1 - a[L])`_
+
+The parts combine like so: 
 
 ```
-dC/dW[L] = 2 * (a[L] - y) * a[L] * (1 - a[L]) * a[L-1] 
-```
-
-*Is this right?* Yes, when each layer has just one neuron, so every symbol is a single number. With whole layers, the symbols are vectors and matrices, and two things change.
-
-First, the cost is a single number, not a vector (the note under "Cost function" above says vector). It's the squared differences added up over all the output neurons: `C = sum((a[L] - y)^2)`. Each output neuron `j` contributes its own term, `(a[L][j] - y[j])^2`.
-
-Second, the parts combine in two different ways:
-
-```
-delta    = 2 * (a[L] - y) * a[L] * (1 - a[L])   // element by element: a vector, one entry per neuron in layer L
+delta    = 2 * (a[L] - y) * a[L] * (1 - a[L])    // a vector that's built element-by-element
 dC/dW[L] = delta * a[L-1]^T                      // outer product: a matrix, the same shape as W[L]
 ```
+> Outer product:
+> Every entry of `v1` times every entry of `v2`, resulting in an n x n matrix
 
-So `dC/dW[L]` is a matrix, and it has to be: it holds one nudge for every weight. The entry in row `j`, column `k` says how sensitive the cost is to the weight going from neuron `k` in layer L-1 into neuron `j` in layer L:
-
-`dC/dW[L][j][k] = delta[j] * a[L-1][k]`
-
-That's your formula with subscripts added. Along a row, `delta[j]` stays the same: it's about neuron `j`, combining how wrong its output is with how responsive its sigmoid is. Down a column, `a[L-1][k]` stays the same: it's how active input neuron `k` was. Multiplying a column vector by a row vector (an outer product) fills in exactly this grid:
+`dC/dW[L]` comes out as a matrix; it holds one nudge for every weight. The entry in row `j`, column `k` says how sensitive the cost is to the weight going from neuron `k` in layer L-1 into neuron `j` in layer L:
 
 ![The weight gradient is the outer product of delta (one entry per neuron in layer L) and the transposed activations of layer L-1, giving a matrix the same shape as W](images/WeightGradient.png)
-
-`delta` is worth giving a name because it gets reused. It's `dC/dz[L]`, and both the bias gradient (below) and the step back to layer L-1 start from it.
-
-*Deeper Explanation*:
-
-See [this document](./docs/ChainRule.md)
 
 #### Dealing With the Bias
 
@@ -150,11 +162,11 @@ See [this document](./docs/ChainRule.md)
 dC/db[L] = 2 * (a[L] - y) * a[L] * (1 - a[L])
 ```
 
-That's exactly `delta` from above, so the bias gradient is a vector with one entry per neuron in layer L, the same shape as `b[L]`.
+This is the same as `delta` from above, so the bias gradient is a vector with one entry per neuron in layer L, the same shape as `b[L]`.
 
 #### Backpropagation
 
-Intuition: in training, we can only adjust weights and biases, nothing else. For each neuron whose activation value (output) we want to shift, we should adjust its weights in proportion to activation values of neurons in previous layer, i.e. the input values. 
+Intuition: in training, we can only adjust weights and biases, nothing else. If we start at an output neuron, the amount of "blame" that we assign it for the cost is proportional to how strong the neuron's output was (among other output neurons). The blame that each input gets is proportional to the strength of the signal flowing in (i.e. output of a preceding neuron).
 
 *Going further back is the "back" in backpropagation.* To adjust an earlier layer's weights, you need to know how the cost depends on `a[L-1]`. It's the same chain, ending at a different link: `dC/da[L-1] = dz[L]/da[L-1] * da[L]/dz[L] * dC/da[L]`, where `dz[L]/da[L-1] = w[L]`. Then `a[L-1]` depends on `w[L-1]` in the same way that `a[L]` depends on `w[L]`, so you keep extending the chain one layer at a time. Each layer reuses the product already worked out for the layer after it, which is why the error is computed from the output backward.
 
@@ -169,5 +181,9 @@ Intuition: in training, we can only adjust weights and biases, nothing else. For
 **Hyperparameters** — settings you choose before training (learning rate, number of layers, batch size), as opposed to weights, which the network learns   
 **Gradient** — the direction and magnitude of change in the loss with respect to a weight   
 
+# Scratch section
 
+Picture a setup with three inputs, x1, x2, and x3, and one layer of two neurons, a1 and a2. The weights on the connections are labeled wmn, where m is the number of the neuron and n is the number of the input. So, the connection between x1 and a2 would be labeled w21.
+
+a1 = sigmoid(x1 * w11 + x2 * w12 + x3 * w13 + b1)
 
