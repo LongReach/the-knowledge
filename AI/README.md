@@ -1,7 +1,7 @@
 # AI Cheat Sheet
 
 ![](./images/JurassicParkHumor.JPG)    
-`Also: "eaten by dinosaurs"`
+`Also: "not eaten by dinosaurs" vs "eaten by dinosaurs"`
 
 # AI Usage in Creating This Cheat Sheet
 
@@ -166,9 +166,63 @@ This is the same as `delta` from above, so the bias gradient is a vector with on
 
 #### Backpropagation
 
-Intuition: in training, we can only adjust weights and biases, nothing else. If we start at an output neuron, the amount of "blame" that we assign it for the cost is proportional to how strong the neuron's output was (among other output neurons). The blame that each input gets is proportional to the strength of the signal flowing in (i.e. output of a preceding neuron).
+Intuition: in training, we can only adjust weights and biases, nothing else. If we start at a final output neuron, the amount of "blame" that we assign it for the cost is proportional to how strong the neuron's output was (among other neurons in the layer). The blame that each input gets is proportional to the strength of the signal flowing in (i.e. output of a preceding neuron). Therefore, the weight adjustment for each of the neuron's inputs is proportional to both the neuron's output strength and that of the connected neuron in the earlier layer.
 
-*Going further back is the "back" in backpropagation.* To adjust an earlier layer's weights, you need to know how the cost depends on `a[L-1]`. It's the same chain, ending at a different link: `dC/da[L-1] = dz[L]/da[L-1] * da[L]/dz[L] * dC/da[L]`, where `dz[L]/da[L-1] = w[L]`. Then `a[L-1]` depends on `w[L-1]` in the same way that `a[L]` depends on `w[L]`, so you keep extending the chain one layer at a time. Each layer reuses the product already worked out for the layer after it, which is why the error is computed from the output backward.
+**The problem with earlier layers.** For the final layer, the calculation started from `dC/da[L] = 2 * (a[L] - y)`: how much the cost changes when each output changes. For layer L-1 we want the same thing, `dC/da[L-1]`: "how much does the cost care about this hidden neuron's output?" But hidden neurons have no target `y`. Nobody says what neuron 2 of a hidden layer *should* output.
+
+**The answer: hidden neurons are blamed through their connections.** A hidden neuron affects the cost only through the neurons it feeds into, and each of those already has a `delta` saying how much it wants to change. So hidden neuron `k`'s share of the blame is the sum, over every neuron `j` it feeds into, of (the connecting weight) × (that neuron's `delta`):
+
+_(A neuron's delta gives us the amount of blame assigned to that neuron.)_
+
+```
+dC/da[L-1][k] = W[L][1][k] * delta[L][1] + W[L][2][k] * delta[L][2] + ... + W[L][n][k] * delta[L][n]
+```
+
+(_Note: neuron `k` is in layer `L-1`, while neuron `j` is in layer `L`.)
+
+* **Why the weight?** If the connection is strong, changing neuron `k`'s output moves neuron `j` a lot, so `k` shares more of `j`'s problem. If the weight is 0, `k` has no say in `j` and gets none of its blame.
+* **Why the sum?** Neuron `k` feeds into *every* neuron in layer L, so it affects the cost along several paths. When something affects a result along several paths, the chain rule adds the paths together.
+
+In matrix form, the whole sum, for every neuron in layer L-1 at once, is `W[L]ᵀ * delta[L]`. The transpose is there because column `k` of `W[L]` holds the weights going *out* of neuron `k`.
+
+![Hidden neuron 2 in layer L-1 receives blame from each neuron in layer L, weighted by the connecting weight: dC/da2 = W12 delta1 + W22 delta2 + W32 delta3](images/BackpropBlame.png)
+
+**Then layer L-1 works just like the final layer.** `dC/da[L-1]` takes the place of `2 * (a[L] - y)`, and everything after that is the same as before. Below, `⊙` means multiplying entry by entry (what the `delta` formula above writes as `*`), so that it can't be confused with the matrix multiplication in `W[L]ᵀ * delta[L]`:
+
+```
+delta[L-1]  = (W[L]ᵀ * delta[L]) ⊙ a[L-1] ⊙ (1 - a[L-1])     // compare: delta[L] = 2 * (a[L] - y) ⊙ a[L] ⊙ (1 - a[L])
+dC/dW[L-1]  = delta[L-1] * a[L-2]ᵀ                           // outer product, the same pattern as dC/dW[L]
+dC/db[L-1]  = delta[L-1]
+```
+
+For layer L-2, use `W[L-1]ᵀ * delta[L-1]` in the same way, and so on back to the first layer. Each layer passes its `delta` back to the layer before it, which is where the name comes from.
+
+![Backpropagation: a forward pass computes every z and a, then a backward pass builds each layer's delta from the delta of the layer after it, and each delta gives that layer's weight and bias gradients](images/BackpropFlow.png)
+
+**Why work backward?** With one neuron per layer, so that everything is a number, the chain for a weight two layers from the end is:
+
+```
+dC/dw[L-1] = a[L-2] * σ'(z[L-1]) * w[L] * σ'(z[L]) * 2 * (a[L] - y)
+                                          \________ delta[L] _______/
+                                   \___ dC/da[L-1] = w[L] * delta[L] ___/
+```
+
+It's just a longer chain, and its right-hand end is `delta[L]` from the final layer's calculation. Every weight in layer L-1 shares that end of the chain, and every weight in earlier layers shares an even longer piece of it. Backpropagation works out each shared piece **once**, starting at the output, and reuses it on the way back. Otherwise the same products would be recomputed for each of the network's weights, which can number in the millions.
+
+**An analogy.** A project fails. The person in charge compares the result with what was wanted and decides how much each direct report should have done differently. That's `delta[L]`, which can be judged against the target. Each of those people then passes blame on to their own team, in proportion to how much they relied on each member. That's the weighted sum through `W[L]ᵀ`. Nobody tells the junior staff what the right answer was. They only learn how the people they report to wanted things to be different.
+
+_(Note: the steps below don't assume the use of a sigmoid activation function; it could be another.)_
+
+**The algorithm, for one training example:**
+1. **Forward pass:** run the input through the network, saving every `z` and `a`.
+2. **Output layer:** `delta[L] = 2 * (a[L] - y) ⊙ σ'(z[L])`.
+3. **For each layer `l`, from L back to 1:**
+   * weight gradient: `dC/dW[l] = delta[l] * a[l-1]ᵀ`
+   * bias gradient: `dC/db[l] = delta[l]`
+   * pass the blame back: `delta[l-1] = (W[l]ᵀ * delta[l]) ⊙ σ'(z[l-1])`
+4. **Update** every weight and bias with gradient descent: `W[l] = W[l] - learning_rate * dC/dW[l]`, and the same for `b[l]`.
+
+With the sigmoid, `σ'(z[l]) = a[l] ⊙ (1 - a[l])`.
 
 *Adding up the examples.* `dC/dw[L]` is for one training example. The real gradient entry for `w[L]` is the average of that value over all the examples (or over a minibatch). Doing this for every weight and bias gives the gradient vector, and the negative gradient is the set of nudges described above.
 
@@ -180,10 +234,4 @@ Intuition: in training, we can only adjust weights and biases, nothing else. If 
 **Regularization** — techniques (like dropout or weight decay) that prevent overfitting   
 **Hyperparameters** — settings you choose before training (learning rate, number of layers, batch size), as opposed to weights, which the network learns   
 **Gradient** — the direction and magnitude of change in the loss with respect to a weight   
-
-# Scratch section
-
-Picture a setup with three inputs, x1, x2, and x3, and one layer of two neurons, a1 and a2. The weights on the connections are labeled wmn, where m is the number of the neuron and n is the number of the input. So, the connection between x1 and a2 would be labeled w21.
-
-a1 = sigmoid(x1 * w11 + x2 * w12 + x3 * w13 + b1)
 
