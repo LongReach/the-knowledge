@@ -1,5 +1,16 @@
 # Fundamentals of ANNs
 
+**Contents**
+
+* [The Basic Structure](#the-basic-structure)
+* [How a Neuron Computes](#how-a-neuron-computes)
+* [How Learning Happens](#how-learning-happens)
+  * [Intuition](#intuition)
+  * [Mathematics](#mathematics)
+  * [Dealing With the Bias](#dealing-with-the-bias)
+  * [Backpropagation](#backpropagation)
+* [Key Terminology](#key-terminology)
+
 An artificial neural network (ANN) is a computational model loosely inspired by how biological brains process information. It learns patterns from data by adjusting internal parameters through repeated exposure to examples.
 
 ![A neural network takes input data, such as pixel values, and produces a prediction](images/ANNOverview.png)    
