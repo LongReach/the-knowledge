@@ -7,7 +7,7 @@
 
 It's been a minute since I last took a college-level math course, so I've been relying on Claude to explain various things to me. A [sample exchange](./docs/ClaudeSample.md)
 
-Once I digest one of Claude's explanations, I rewrite it my own words, usually in a more compact form. Sometimes, I'm happy with Claude's version. It seems to learn from my writing style.
+Once I digest one of Claude's explanations, I rewrite it my own words, usually in a more compact form. Sometimes, I'm happy with Claude's version.
 
 I've also used Claude to generate many of the diagrams. It does this by reading my requirements, then writing Python scripts that make use of `matplotlib`. Impressive!
 
@@ -58,25 +58,25 @@ Matrix math for one layer:
 
 ### How Learning Happens
 
-Training a neural network involves three key concepts:
+Training a neural network involves four key concepts:
 * Forward propagation — data flows from input to output, producing a prediction
 * Loss function — measures how wrong the prediction is compared to the true answer (e.g., mean squared error, cross-entropy)
-* Backpropagation — the error is propagated backward through the network to compute how much each weight contributed to the mistake
-    * Gradient descent — an optimization algorithm that nudges weights in the direction that reduces the loss; the learning rate controls how big each nudge is
+* Backpropagation — the error is propagated backward through the network to compute how much each weight contributed to the mistake. This is called the gradient.
+* Gradient descent — the computed gradient is used to update the weights
 
 **Intuiting gradient descent**: Imagine a small submarine trying to find the deepest point in a body of water. The submarine has limited visibility distance. It descends to the lake/sea floor, then observes the slope of the floor at that point. From there, it attempts to follow the slope deeper. However, it could run into local minima, the deepest point in one part of the body of water, but not the deepest point overall.
 
 ![A bowl-shaped cost curve with its minimum in the center, and a line showing the slope at a point on the left side](images/GradientDescentBowl.png)
 
-With backpropagation, we compare desired output of a layer to actual output, then apply an adjustment to that layer's weights. Adjustment is propagated backwards from higher layers to lower.
+With backpropagation, we compare desired output of the final layer to actual output, then apply an adjustment to that layer's weights. Adjustment is propagated backwards from higher layers to lower.
 
 #### Intuition
 
 There is a cost function that we want to minimize as learning happens. To find the total cost, add up squares of differences between outputs and what was expected. That's the cost.
 
-For each individual output neuron, we want to nudge its output towards target value. Can only do this by adjusting the neuron's weights (on inputs). 
+For each individual output neuron, we want to nudge its output towards target value. Can only do this by adjusting the neuron's weights (on inputs) and bias. 
 
-Over training, we want to generate a negative gradient of cost function: a vector containing the nudges from all examples added together. Can also use a minibatch, a randomly chosen subset of examples.
+Over training, we want to generate a negative gradient of cost function: a vector containing the nudges from all examples averaged together. Can also use a minibatch, a randomly chosen subset of examples.
 
 IMAGE_REQUEST: make me an image showing a sample ANN. Please use the data that follows, for a system of three output neurons. Those neurons will be outputting a column of numbers (one for each neuron). Label the column a[L]. This column will stand next to a column of other numbers, illustrating expected output. Label that column y. Then make a third column that shows the squared difference for each output row. At the bottom of the column, place a sum of the squared differences. Label this C.
 
@@ -96,7 +96,7 @@ Mathematical notation:
 `a[L]`: activation at layer L (each entry in vector represents output of a neuron)   
 `a[L-1]`: activation at layer L-1 (also a vector, of course)   
 `y`: desired output   
-`w[L]`: matrix of weights for neurons in layer L. Each row is for a particular neuron.
+`W[L]`: matrix of weights for neurons in layer L. Each row is for a particular neuron.
 
 Cost function
 `C = sum((a[L] - y)^2)`: C is a scalar
@@ -127,9 +127,9 @@ Table of parts:
 
 | Part | Equal To                        | Reference                     |
 |------|---------------------------------|-------------------------------|
-| `dC/da[L]` | `= 2 * (a[L] - y)`              | `C = sum((a[L] - y)^2`)       | 
+| `dC/da[L]` | `= 2 * (a[L] - y)`              | `C = sum((a[L] - y)^2)`       | 
 | `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `sigmoid(z[L])`               |    
-| `dz[L]/dw[L]` | `= a[L-1]`                      | `z[L] = w[L] * a[L-1] + b[L]` |   
+| `dz[L]/dW[L]` | `= a[L-1]`                      | `z[L] = W[L] * a[L-1] + b[L]` |   
 
 _Note 1: It's not necessarily obvious, but the derivative of `C = (a1 - y1)^2 + (a2 - y2)^2 + (a3 - y3)^2` (if 3 neurons) over `a[L]` results in a vector where derivatives are taken separately for `a1`, `a2`, and `a3`. Thus, the `sum()` disappears._
 
@@ -142,7 +142,7 @@ delta    = 2 * (a[L] - y) * a[L] * (1 - a[L])    // a vector that's built elemen
 dC/dW[L] = delta * a[L-1]^T                      // outer product: a matrix, the same shape as W[L]
 ```
 > Outer product:
-> Every entry of `v1` times every entry of `v2`, resulting in an n x n matrix
+> Every entry of vector `v1` times every entry of vector `v2`, resulting in an m x n matrix
 
 `dC/dW[L]` comes out as a matrix; it holds one nudge for every weight. The entry in row `j`, column `k` says how sensitive the cost is to the weight going from neuron `k` in layer L-1 into neuron `j` in layer L:
 
@@ -150,13 +150,13 @@ dC/dW[L] = delta * a[L-1]^T                      // outer product: a matrix, the
 
 #### Dealing With the Bias
 
-*The bias* works the same way. Since `z[L] = w[L] * a[L-1] + b[L]`, nudging `b[L]` moves `z[L]` by the same amount, so `dz[L]/db[L] = 1` and `dC/db[L] = da[L]/dz[L] * dC/da[L]`.
+*The bias* works the same way. Since `z[L] = W[L] * a[L-1] + b[L]`, nudging `b[L]` moves `z[L]` by the same amount, so `dz[L]/db[L] = 1` and `dC/db[L] = da[L]/dz[L] * dC/da[L]`.
 
-| Part | Equal To | Reference |
-|------|----------|-----------|
-| `dC/da[L]` | `= 2 * (a[L] - y)` | `C = (a[L] - y)^2` |
-| `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `a[L] = sigmoid(z[L])` |
-| `dz[L]/db[L]` | `= 1` | `z[L] = w[L] * a[L-1] + b[L]` |
+| Part | Equal To | Reference                     |
+|------|----------|-------------------------------|
+| `dC/da[L]` | `= 2 * (a[L] - y)` | `C = sum((a[L] - y)^2)`       |
+| `da[L]/dz[L]` | `= a[L] * (1 - a[L])` | `a[L] = sigmoid(z[L])`        |
+| `dz[L]/db[L]` | `= 1` | `z[L] = W[L] * a[L-1] + b[L]` |
 
 ```
 dC/db[L] = 2 * (a[L] - y) * a[L] * (1 - a[L])
@@ -166,7 +166,11 @@ This is the same as `delta` from above, so the bias gradient is a vector with on
 
 #### Backpropagation
 
-Intuition: in training, we can only adjust weights and biases, nothing else. If we start at a final output neuron, the amount of "blame" that we assign it for the cost is proportional to how strong the neuron's output was (among other neurons in the layer). The blame that each input gets is proportional to the strength of the signal flowing in (i.e. output of a preceding neuron). Therefore, the weight adjustment for each of the neuron's inputs is proportional to both the neuron's output strength and that of the connected neuron in the earlier layer.
+Intuition: 
+
+In training, we can only adjust weights and biases, nothing else. If we start at a final output neuron, the amount of "blame" that we assign it for the cost is proportional to how strongly the neuron's actual output varied from the expected output. The blame that each input gets is proportional to the strength of the signal flowing in (i.e. output of a preceding neuron). Therefore, the weight adjustment for each of the neuron's inputs is proportional to both the neuron's output strength and that of the connected neuron in the earlier layer.
+
+For an analogy about how this works in a full neural network, imagine a corporate project that fails. The person in charge compares the result with what was wanted and decides how much each direct report should have done differently. That's `delta[L]`, which can be judged against the target. Each of those people then passes blame on to their own team, in proportion to how much they relied on each member. That's the weighted sum through `W[L]ᵀ`. Nobody tells the junior staff what the right answer was. They only learn how the people they report to wanted things to be different.
 
 **The problem with earlier layers.** For the final layer, the calculation started from `dC/da[L] = 2 * (a[L] - y)`: how much the cost changes when each output changes. For layer L-1 we want the same thing, `dC/da[L-1]`: "how much does the cost care about this hidden neuron's output?" But hidden neurons have no target `y`. Nobody says what neuron 2 of a hidden layer *should* output.
 
@@ -178,7 +182,7 @@ _(A neuron's delta gives us the amount of blame assigned to that neuron.)_
 dC/da[L-1][k] = W[L][1][k] * delta[L][1] + W[L][2][k] * delta[L][2] + ... + W[L][n][k] * delta[L][n]
 ```
 
-(_Note: neuron `k` is in layer `L-1`, while neuron `j` is in layer `L`.)
+_(Note: neuron `k` is in layer `L-1`, while neuron `j` is in layer `L`.)_
 
 * **Why the weight?** If the connection is strong, changing neuron `k`'s output moves neuron `j` a lot, so `k` shares more of `j`'s problem. If the weight is 0, `k` has no say in `j` and gets none of its blame.
 * **Why the sum?** Neuron `k` feeds into *every* neuron in layer L, so it affects the cost along several paths. When something affects a result along several paths, the chain rule adds the paths together.
@@ -202,29 +206,30 @@ For layer L-2, use `W[L-1]ᵀ * delta[L-1]` in the same way, and so on back to t
 **Why work backward?** With one neuron per layer, so that everything is a number, the chain for a weight two layers from the end is:
 
 ```
-dC/dw[L-1] = a[L-2] * σ'(z[L-1]) * w[L] * σ'(z[L]) * 2 * (a[L] - y)
+dC/dw[L-1] = a[L-2] * σ'(z[L-1]) * W[L] * σ'(z[L]) * 2 * (a[L] - y)
                                           \________ delta[L] _______/
-                                   \___ dC/da[L-1] = w[L] * delta[L] ___/
+                                   \___ dC/da[L-1] = W[L] * delta[L] ___/
 ```
 
 It's just a longer chain, and its right-hand end is `delta[L]` from the final layer's calculation. Every weight in layer L-1 shares that end of the chain, and every weight in earlier layers shares an even longer piece of it. Backpropagation works out each shared piece **once**, starting at the output, and reuses it on the way back. Otherwise the same products would be recomputed for each of the network's weights, which can number in the millions.
 
-**An analogy.** A project fails. The person in charge compares the result with what was wanted and decides how much each direct report should have done differently. That's `delta[L]`, which can be judged against the target. Each of those people then passes blame on to their own team, in proportion to how much they relied on each member. That's the weighted sum through `W[L]ᵀ`. Nobody tells the junior staff what the right answer was. They only learn how the people they report to wanted things to be different.
-
-_(Note: the steps below don't assume the use of a sigmoid activation function; it could be another.)_
+_(Note: the steps below don't assume the use of a sigmoid activation function; it could be another. However, they do assume the use of squared-error cost.)_
 
 **The algorithm, for one training example:**
 1. **Forward pass:** run the input through the network, saving every `z` and `a`.
 2. **Output layer:** `delta[L] = 2 * (a[L] - y) ⊙ σ'(z[L])`.
-3. **For each layer `l`, from L back to 1:**
+3. **For each layer `l`, from L back to 2:**
    * weight gradient: `dC/dW[l] = delta[l] * a[l-1]ᵀ`
    * bias gradient: `dC/db[l] = delta[l]`
    * pass the blame back: `delta[l-1] = (W[l]ᵀ * delta[l]) ⊙ σ'(z[l-1])`
-4. **Update** every weight and bias with gradient descent: `W[l] = W[l] - learning_rate * dC/dW[l]`, and the same for `b[l]`.
+4. **For layer 1:**
+   * weight gradient: `dC/dW[l] = delta[l] * x[0]ᵀ`
+   * bias gradient: `dC/db[l] = delta[l]`
+5. **Update** every weight and bias with gradient descent: `W[l] = W[l] - learning_rate * dC/dW[l]`, and the same for `b[l]`.
 
 With the sigmoid, `σ'(z[l]) = a[l] ⊙ (1 - a[l])`.
 
-*Adding up the examples.* `dC/dw[L]` is for one training example. The real gradient entry for `w[L]` is the average of that value over all the examples (or over a minibatch). Doing this for every weight and bias gives the gradient vector, and the negative gradient is the set of nudges described above.
+*Adding up the examples.* `dC/dW[L]` is for one training example. The real gradient entry for `W[L]` is the average of that value over all the examples (or over a minibatch). Doing this for every weight and bias gives the gradient vector, and the negative gradient is the set of nudges described above.
 
 ### Key Terminology
 
@@ -233,5 +238,5 @@ With the sigmoid, `σ'(z[l]) = a[l] ⊙ (1 - a[l])`.
 **Overfitting** — when a model memorizes training data but fails on new data   
 **Regularization** — techniques (like dropout or weight decay) that prevent overfitting   
 **Hyperparameters** — settings you choose before training (learning rate, number of layers, batch size), as opposed to weights, which the network learns   
-**Gradient** — the direction and magnitude of change in the loss with respect to a weight   
+**Gradient** — the direction and magnitude of change in the loss with respect to the weights and biases
 

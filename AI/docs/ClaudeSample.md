@@ -6,6 +6,8 @@ This is a snippet of a conversation in which Claude is helping me understand the
 
 I'm posting it partly as an example of how impressively capable AI chatbots are in late 2026, and partly as an example of my use of AI tools. In 2023, I tried asking ChatGPT questions like this, and it would make math mistakes. Back then, I couldn't depend on AI chatbots for such purposes; now I can. Obviously, ChatCPT is a different product than Claude, but I don't think there's a huge difference between the two when it comes to this kind of use.
 
+Something that's come out of using Claude as a tutor is the realization that it doesn't have the best intuition as to how humans learn. Of course, it wouldn't, because it has no experience of being human.
+
 ## Exchange
 
 **ME:**
