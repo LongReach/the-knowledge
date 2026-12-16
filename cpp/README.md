@@ -3,7 +3,11 @@
 ![](../images/Dune1984Humor.jpg)    
 `Some features are more intuitive than others. (Sting is templates).`
 
-_To potential employers: you can assume that everything mentioned in this document is something that I understand._
+This is my reference guide on the Python programming langauge, mostly up-to-date for 2026. I use it as a study guide for job interviews as well as a quick refresher on features that I might not remember off the top of my head (e.g. threading).
+
+I prepared it with the help of Claude -- which cut out a lot of the tedium that comes with writing a document like this -- but incorporated many of my existing hand-written notes and code samples.
+
+_To potential employers: you can assume that everything mentioned in this document is something that I understand. Also, please note that I'm highly experienced in Python, as well. There are enough commonalities between the two languages that knowledge of one reinforces understanding of the other._
 
 ## Table of Contents
 

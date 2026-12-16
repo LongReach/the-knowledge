@@ -1,5 +1,7 @@
 # Fundamentals of ANNs
 
+[Return to parent document](./README.md)
+
 **Contents**
 
 * [The Basic Structure](#the-basic-structure)
@@ -68,7 +70,7 @@ With backpropagation, we compare desired output of the final layer to actual out
 
 ### Intuition
 
-There is a cost function that we want to minimize as learning happens. To find the total cost, add up squares of differences between outputs and what was expected. That's the cost.
+There is a cost function that we want to minimize as learning happens. To find the total cost, add up squares of differences between outputs and what was expected. That's the cost. At least, it's one method of computing the cost. There are others that are used in industry.
 
 For each individual output neuron, we want to nudge its output towards target value. Can only do this by adjusting the neuron's weights (on inputs) and bias. 
 
@@ -86,6 +88,8 @@ C              = 0.04 + 0.09 + 0.01 = 0.14    // the cost: one number
 ### Mathematics
 
 Question: how sensitive is Cost function `C` to changes in `W[L]`? What is `dC/dW[L]`? Think of it as "sensitivity of cost function with respect to W".
+
+_Note: from here on, this document will generally assume use of the summed-squares cost function and the sigmoid activation function. Real-life
 
 Mathematical notation:
 
