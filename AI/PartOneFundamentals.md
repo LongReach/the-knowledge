@@ -89,7 +89,7 @@ C              = 0.04 + 0.09 + 0.01 = 0.14    // the cost: one number
 
 Question: how sensitive is Cost function `C` to changes in `W[L]`? What is `dC/dW[L]`? Think of it as "sensitivity of cost function with respect to W".
 
-_Note: from here on, this document will generally assume use of the summed-squares cost function and the sigmoid activation function. Real-life
+_Note: from here on, this document will generally assume use of the summed-squares cost function and the sigmoid activation function. Deployed machine-learning systems tend to use other functions. However, these two are helpful for learning purposes._
 
 Mathematical notation:
 
