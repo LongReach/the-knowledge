@@ -1,16 +1,18 @@
-# A Sample Exchange with Claude
+# A Sample Exchanges with Claude
 
 ## What is this?
 
-This is a snippet of a conversation in which Claude is helping me understand the very basics of backpropagation, a widely-used technique for training neural networks.
+***Exchange 1*** below is a snippet of a conversation in which Claude is helping me understand the very basics of backpropagation, a widely-used technique for training neural networks.
 
 I'm posting it partly as an example of how impressively capable AI chatbots are in late 2026, and partly as an example of my use of AI tools. In 2023, I tried asking ChatGPT questions like this, and it would make math mistakes. Back then, I couldn't depend on AI chatbots for such purposes; now I can. Obviously, ChatCPT is a different product than Claude, but I don't think there's a huge difference between the two when it comes to this kind of use.
 
-Something that's come out of using Claude as a tutor is the realization that it doesn't have the best intuition as to how humans learn. Of course, it wouldn't, because it has no experience of being human.
+Something that's come out of using Claude as a tutor is the realization that it doesn't have the best intuition as to how humans learn challenging topics (challenging for _us_, that is). Of course, it wouldn't, because it has no experience of being human.
 
-## Exchange
+***Exchange 2*** I asked Claude to create a diagram for me, according to my description. It did this by generating a Python script that would draw the requested image elements using `matplotlib`. My request was fairly complicated and I wondered if Claude would screw something up. It didn't, even though I made a couple grammatical mistakes in my request.
 
-**ME:**
+## Exchange 1
+
+**Me:**
 
 I'm confused about something. I thought that `C = (a[L] - y)^2` was supposed to compute to a vector. `a[L]` is a vector, the activations of neurons in layer L, the final layer.
 
@@ -43,3 +45,31 @@ The general rule: the derivative of a single number with respect to something ha
 Many texts write `C = (a[L] - y)^2` as shorthand, either because they're working with one neuron per layer, where everything is a number, or because the sum is implied. That's probably where the confusion comes from.
 
 If you'd like, I can change the "Cost function" lines in the README to `C = sum((a[L] - y)^2)` and add the example above.
+
+## Exchange 2
+
+**Me:**
+
+Make a image in which a circle representing the boss (see analogy above) is on the right. Lines connect the boss to three circles to the left. These three circles represent project managers. Beneath the connecting lines flow thick orange lines of blame, as though drawn with a highlighter. The thickness of each orange highlight represents a differing amount of blame going to each project manager. One gets most of the blame, one gets some, one gets very little. To the left of the three project manager circles are four circles representing staff. Lines connect them to project managers. Each staff member among the project managers, as though each staff member serves on multiple teams. Thick lines of orange blame from the project manager to staffers. The amount of blame that goes to each project manager is divided among staff members that the manager is responsible for. My overall goal is to visually represent how blame flows backwards through a neural network.
+
+**Claude's answer:**
+
+I've replaced the `IMAGE_REQUEST` tag in `PartOneFundamentals.md` with a new diagram, `images/BlameAnalogy.png`. It sits right after the corporate-project analogy.
+
+Blame analogy diagram (`images/BlameAnalogy.png`)
+
+What it shows:
+- The boss is on the right, linked to three project managers. Thick orange highlighter lines run under the thin connection lines, and their width shows how much blame each manager gets: 60% ("most blame"), 30% and 10% ("very little").
+- There are four staff members on the left, and each works for more than one manager.
+  - PM 1 relies on S1, S2 and S3.
+  - PM 2 relies on S2, S3 and S4.
+  - PM 3 relies on S1 and S4.
+- Each manager splits their blame among their staff by how much they rely on each one. The highlight widths shrink to match.
+- Each staff member's percentage is the total of the shares they get from all their managers. For example, S1 gets 30% from PM 1 and 3% from PM 2, for 33% in all. A short note under the staff column says this, since the adding up is what the `dC/da[L-1][k]` formula below it expresses.
+- Each column is labelled with its layer: staff is `L-2`, managers are `L-1`, and the boss is the output layer `L`. An arrow along the bottom reads "blame flows backward".
+
+The percentages are example numbers I picked so the differences are easy to see. They don't come from a real network.
+
+**The actual image:**
+
+![](../images/BlameAnalogy.png)

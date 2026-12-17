@@ -2,6 +2,10 @@
 
 [Return to parent document](./README.md)
 
+_(Author's note: I wrote this in "dialog" with Claude. That is, I'd ask it to explain basic concepts related to the operation and training of simple neural networks, and it would give me lengthy answers that I wouldn't find all that intuitive, though they were detailed enough. So, I broke my exploration down into small, bite-sized chunks and had Claude explain whatever wasn't obvious enough to me. As I proceeded, I also asked it to generate diagrams for me, which it did a very impressive job at. As with most members of Homo Sapiens, I need images and metaphors to help me visualize abstract concepts. All of this was a slow, painstaking process, but it's resulted in a document that makes good sense to my particular brain. The math is no longer so intimidating.
+
+As you might guess, seeing Claude handle a combination of linear algebra and calculus with no apparent difficulty and no noteworthy mistakes that I detected, leaves me worried about the impact of this technology on the STEM job market.)_
+
 **Contents**
 
 * [The Basic Structure](#the-basic-structure)
@@ -89,7 +93,7 @@ C              = 0.04 + 0.09 + 0.01 = 0.14    // the cost: one number
 
 Question: how sensitive is Cost function `C` to changes in `W[L]`? What is `dC/dW[L]`? Think of it as "sensitivity of cost function with respect to W".
 
-_Note: from here on, this document will generally assume use of the summed-squares cost function and the sigmoid activation function. Deployed machine-learning systems tend to use other functions. However, these two are helpful for learning purposes._
+_Note: from here on, this document will generally assume use of the squared-errors cost function and the sigmoid activation function. Deployed machine-learning systems tend to use other functions. However, these two are helpful for learning purposes._
 
 Mathematical notation:
 
@@ -172,9 +176,12 @@ In training, we can only adjust weights and biases, nothing else. If we start at
 
 For an analogy about how this works in a full neural network, imagine a corporate project that fails. The person in charge compares the result with what was wanted and decides how much each direct report should have done differently. Each of those people then passes blame on to their own team, in proportion to how much they relied on each member. Nobody tells the junior staff what the right answer was. They only learn how the people they report to wanted things to be different.
 
+![Blame flows backward: the boss gives most of the blame to PM 1, some to PM 2 and very little to PM 3; each manager divides their share among the staff they rely on, and each staff member's blame is the sum of the shares they receive](images/BlameAnalogy.png)    
+_(To see my exchange with Claude that led to this diagram, visit [this page](./docs/ClaudeSample.md))_
+
 **The problem with earlier layers.** For the final layer, the calculation started from `dC/da[L] = 2 * (a[L] - y)`: how much the cost changes when each output changes. For layer L-1 we want the same thing, `dC/da[L-1]`: "how much does the cost care about this hidden neuron's output?" But hidden neurons have no target `y`. Nobody says what neuron 2 of a hidden layer *should* output.
 
-**The answer: hidden neurons are blamed through their connections.** A hidden neuron affects the cost only through the neurons it feeds into, and each of those already has a `delta` saying how much it wants to change. So hidden neuron `k`'s share of the blame is the sum, over every neuron `j` it feeds into, of (the connecting weight) × (that neuron's `delta`):
+**The answer: hidden neurons are blamed through their connections.** A hidden neuron affects the cost only through the neurons it feeds into, and each of those already has a `delta` saying how sensitive the cost is to that neuron, i.e. its blame. So hidden neuron `k`'s share of the blame is the sum, over every neuron `j` it feeds into, of (the connecting weight) × (that neuron's `delta`):
 
 ```
 dC/da[L-1][k] = W[L][1][k] * delta[L][1] + W[L][2][k] * delta[L][2] + ... + W[L][n][k] * delta[L][n]
@@ -197,7 +204,7 @@ dC/dW[L-1]  = delta[L-1] * a[L-2]ᵀ                           // outer product,
 dC/db[L-1]  = delta[L-1]
 ```
 
-For layer L-2, use `W[L-1]ᵀ * delta[L-1]` in the same way, and so on back to the first layer. Each layer passes its `delta` back to the layer before it, which is where the name comes from.
+For layer L-2, use `W[L-1]ᵀ * delta[L-1]` in the same way, and so on back to the first hidden layer. Each layer passes its `delta` back to the layer before it, which is where the name "backpropagation" comes from.
 
 ![Backpropagation: a forward pass computes every z and a, then a backward pass builds each layer's delta from the delta of the layer after it, and each delta gives that layer's weight and bias gradients](images/BackpropFlow.png)
 
