@@ -1,4 +1,6 @@
-# A Sample Exchanges with Claude
+# Sample Exchanges with Claude
+
+![](./images/Robot%20Teacher,%20Caveman%20Student.png)
 
 ## What is this?
 
@@ -8,7 +10,7 @@ I'm posting it partly as an example of how impressively capable AI chatbots are 
 
 Something that's come out of using Claude as a tutor is the realization that it doesn't have the best intuition as to how humans learn challenging topics (challenging for _us_, that is). Of course, it wouldn't, because it has no experience of being human.
 
-***Exchange 2*** I asked Claude to create a diagram for me, according to my description. It did this by generating a Python script that would draw the requested image elements using `matplotlib`. My request was fairly complicated and I wondered if Claude would screw something up. It didn't, even though I made a couple grammatical mistakes in my request.
+In ***Exchange 2***, I asked Claude to create a diagram for me, according to my description. It did this by generating a Python script that would draw the requested image elements using `matplotlib`. My request was fairly complicated and I wondered if Claude would screw something up. It didn't, even though I made a couple grammatical mistakes in my request.
 
 ## Exchange 1
 
