@@ -2,9 +2,9 @@
 
 [Return to parent document](./README.md)
 
-_(Author's note: I wrote this in "dialog" with Claude. That is, I'd ask it to explain basic concepts related to the operation and training of simple neural networks, and it would give me lengthy answers that I wouldn't find all that intuitive, though they were detailed enough. So, I broke my exploration down into small, bite-sized chunks and had Claude explain whatever wasn't obvious enough to me. As I proceeded, I also asked it to generate diagrams for me, which it did a very impressive job at. As with most members of Homo Sapiens, I need images and metaphors to help me visualize abstract concepts. All of this was a slow, painstaking process, but it's resulted in a document that makes good sense to my particular brain. The math is no longer so intimidating.
+_(Author's note: I wrote this in "dialog" with Claude. That is, I'd ask it to explain basic concepts related to the operation and training of simple neural networks, and it would give me lengthy answers that I wouldn't find all that intuitive, though they were detailed enough. So, I broke my exploration down into small, bite-sized chunks and had Claude explain whatever wasn't obvious enough to me. As I proceeded, I also asked it to generate diagrams for me, which it did a very impressive job at. As with most members of Homo Sapiens, I need images and metaphors to help me visualize abstract concepts. All of this was a slow, painstaking process, but it's resulted in a document that makes good sense to my particular brain. The math is no longer so intimidating._
 
-As you might guess, seeing Claude handle a combination of linear algebra and calculus with no apparent difficulty and no noteworthy mistakes that I detected, leaves me worried about the impact of this technology on the STEM job market.)_
+_As you might guess, seeing Claude handle a combination of linear algebra and calculus with no apparent difficulty and no noteworthy mistakes that I detected, leaves me worried about the impact of this technology on the STEM job market.)_
 
 **Contents**
 
