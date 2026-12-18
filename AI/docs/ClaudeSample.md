@@ -1,6 +1,6 @@
 # Sample Exchanges with Claude
 
-![](./images/Robot%20Teacher,%20Caveman%20Student.png)
+![](./images/Robot%20Teacher,%20Caveman%20Student.png)     
 
 ## What is this?
 
@@ -8,11 +8,13 @@
 
 I'm posting it partly as an example of how impressively capable AI chatbots are in late 2026, and partly as an example of my use of AI tools. In 2023, I tried asking ChatGPT questions like this, and it would make math mistakes. Back then, I couldn't depend on AI chatbots for such purposes; now I can. Obviously, ChatCPT is a different product than Claude, but I don't think there's a huge difference between the two when it comes to this kind of use.
 
-Something that's come out of using Claude as a tutor is the realization that it doesn't have the best intuition as to how humans learn challenging topics (challenging for _us_, that is). Of course, it wouldn't, because it has no experience of being human.
+From using Claude as a tutor, it's clear to me that it doesn't have a natural "feel" as to what's likely to make sense to a student and what's a bridge too far in one lesson. Which makes sense, of course -- it has no direct experience of being human, and has never been through the kind of learning process that people typically go through. Whereas a human instructor, having been through the same lessons himself/herself, can recall what "stuck" more easily, and what might not have been clear enough.
 
 In ***Exchange 2***, I asked Claude to create a diagram for me, according to my description. It did this by generating a Python script that would draw the requested image elements using `matplotlib`. My request was fairly complicated and I wondered if Claude would screw something up. It didn't, even though I made a couple grammatical mistakes in my request.
 
 ## Exchange 1
+
+---
 
 **Me:**
 

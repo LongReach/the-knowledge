@@ -16,5 +16,5 @@ I've also used Claude to generate many of the diagrams. It does this by reading 
 | Part   | Title                                                    |
 |--------|----------------------------------------------------------|
 | 1.     | [Fundamentals of ANNs](./PartOneFundamentals.md)         |
-| 2.     | [Computer Vision](./PartTwoVision.md) (work in progress) |
-| 3. - ? | More                                                     |
+| 2.     | [ANNs in Practice](PartTwoInPractice.md) (work in progress)   |
+| 3. - ? | [Computer Vision](PartThreeVision.md) (work in progress) |
